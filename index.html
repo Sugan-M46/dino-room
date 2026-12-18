@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1e4d2b">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Dino Room</title>
 <link rel="icon" href="data:,">
 <script type="module" src="vendor/model-viewer.min.js"></script>
@@ -66,7 +69,8 @@
       skybox-image="env/rolling_hills_1k.hdr" skybox-height="1.6m" tone-mapping="agx" shadow-intensity="1.4" shadow-softness="0.6" exposure="1.15"
       interpolation-decay="320"
       ar ar-modes="webxr scene-viewer" ar-scale="auto" ar-placement="floor" animation-crossfade-duration="350" interaction-prompt="none">
-    <button slot="ar-button" class="big b-ar ar-btn" id="arb">📱 Put it in my room!</button>
+    <div slot="ar-button" style="display:none"></div>
+    <button class="big b-ar ar-btn" id="arb">📱 Put it in my room!</button>
     <div class="hint" id="hint">Move the tablet slowly over the floor</div>
     <div class="top">
       <button class="big back" id="back">⬅</button>
@@ -127,6 +131,7 @@ function open(id) {
   $("menu").style.display = "none"; $("view").style.display = "block";
 }
 mv.addEventListener("load", () => {
+  $("arb").style.display = mv.canActivateAR ? "" : "none";
   mv.animationName = clip("idle"); mv.play();
   // Cinematic intro: start low and wide, then glide round to the hero angle.
   mv.interpolationDecay = 0; mv.cameraOrbit = "-150deg 88deg 110%"; mv.jumpCameraToGoal();
@@ -140,6 +145,16 @@ function once(key) {
 mv.addEventListener("finished", () => { mv.animationName = clip(walking ? "walk" : "idle"); mv.play(); });
 $("roar").onclick = () => { sfx.src = `audio/${cur.id}_sound.mp3`; sfx.play(); once("roar"); };
 $("jump").onclick = () => once("move");
+// AR: show each dino a little bigger in the room than in the viewer (Sugan, Dec 18).
+const AR_BOOST = 1.5;
+$("arb").onclick = () => {
+  const k = cur.k * (cur.ar ?? AR_BOOST);
+  mv.scale = `${k} ${k} ${k}`;
+  requestAnimationFrame(() => requestAnimationFrame(() => mv.activateAR()));
+};
+mv.addEventListener("ar-status", e => {
+  if ((e.detail.status === "not-presenting" || e.detail.status === "failed") && cur) mv.scale = `${cur.k} ${cur.k} ${cur.k}`;
+});
 $("walk").onclick = () => {
   walking = !walking; $("walk").textContent = walking ? UI[lang].stop : UI[lang].walk;
   mv.animationName = clip(walking ? "walk" : "idle"); mv.play();
@@ -158,6 +173,7 @@ fetch("dinos.json").then(r => r.json()).then(d => { dinos = d; setLang(lang);
     `<a href="${x.credit[2]}">${x.credit[0]}</a> by ${x.credit[1]}`).join(" · ") +
     " · <a href=\"https://creativecommons.org/licenses/by/4.0/\">licence</a>. Forest sky: Poly Haven (CC0).";
 });
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
 </html>

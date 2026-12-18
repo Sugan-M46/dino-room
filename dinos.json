@@ -132,7 +132,8 @@
    "kenchoo",
    "https://sketchfab.com/3d-models/branchiosaurus-cf45b96559a4468b9487a657acc3d7a3"
   ],
-  "zoom": 88
+  "zoom": 88,
+  "ar": 1.0
  },
  {
   "id": "pachy",
