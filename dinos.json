@@ -1,0 +1,205 @@
+[
+ {
+  "id": "trex",
+  "name": "T-Rex",
+  "ta_name": "டி-ரெக்ஸ்",
+  "color": "#e8553d",
+  "food": "meat",
+  "size_m": 2.0,
+  "k": 0.5739,
+  "sound": "roar",
+  "en": "I am T-Rex! I was one of the biggest meat-eating dinosaurs ever, as long as a school bus. My teeth were as big as bananas! I lived about 66 million years ago.",
+  "ta": "நான் டி-ரெக்ஸ்! நான் மிகப் பெரிய இறைச்சி உண்ணும் டைனோசர். என் நீளம் ஒரு பள்ளிப் பேருந்து அளவு! என் பற்கள் வாழைப்பழம் அளவு பெரியவை!",
+  "anims": {
+   "idle": "idle",
+   "walk": "run",
+   "roar": "roar",
+   "move": "bite"
+  },
+  "credit": [
+   "Animated Tyrannosaurus Rex Dinosaur Running Loop",
+   "LasquetiSpice",
+   "https://sketchfab.com/3d-models/animated-tyrannosaurus-rex-dinosaur-running-loop-38007d947ae74dea83988cb0b08ee053"
+  ],
+  "zoom": 65
+ },
+ {
+  "id": "raptor",
+  "name": "Velociraptor",
+  "ta_name": "வெலோசிராப்டர்",
+  "color": "#3d9be8",
+  "food": "meat",
+  "size_m": 0.8,
+  "k": 0.2206,
+  "sound": "screech",
+  "en": "I am Velociraptor! Real Velociraptors were only about the size of a turkey, and they had feathers. I was very fast, and I had a big curved claw on each foot!",
+  "ta": "நான் வெலோசிராப்டர்! உண்மையான வெலோசிராப்டர்கள் ஒரு வான்கோழி அளவு தான், அவற்றுக்கு இறகுகள் இருந்தன. நான் வேகமாக ஓடுவேன். என் ஒவ்வொரு காலிலும் ஒரு பெரிய வளைந்த நகம் இருந்தது!",
+  "anims": {
+   "idle": "Idle_01",
+   "walk": "Walk",
+   "roar": "Roar_01",
+   "move": "Leap_01"
+  },
+  "credit": [
+   "PBR Velociraptor (Animated)",
+   "Ferocious Industries",
+   "https://sketchfab.com/3d-models/pbr-velociraptor-animated-8f1744af7b0847a2aabe3df90be802f0"
+  ],
+  "zoom": 80
+ },
+ {
+  "id": "trike",
+  "name": "Triceratops",
+  "ta_name": "ட்ரைசெராடாப்ஸ்",
+  "color": "#f0a020",
+  "food": "plants",
+  "size_m": 1.6,
+  "k": 0.1571,
+  "sound": "grunt",
+  "en": "I am Triceratops! I had three horns and a big bony frill on my head. I ate only plants. I lived at the same time as T-Rex!",
+  "ta": "நான் ட்ரைசெராடாப்ஸ்! என் தலையில் மூன்று கொம்புகளும் ஒரு பெரிய எலும்புக் கவசமும் இருந்தன. நான் செடிகளை மட்டுமே சாப்பிடுவேன். நான் டி-ரெக்ஸ் வாழ்ந்த அதே காலத்தில் வாழ்ந்தேன்!",
+  "anims": {
+   "idle": "Animation"
+  },
+  "credit": [
+   "Triceratop",
+   "kenchoo",
+   "https://sketchfab.com/3d-models/triceratop-4425e68c2d8648e79159dc00ddeddf77"
+  ],
+  "zoom": 70
+ },
+ {
+  "id": "para",
+  "name": "Parasaurolophus",
+  "ta_name": "பாராசாரோலோபஸ்",
+  "color": "#9b5de5",
+  "food": "plants",
+  "size_m": 1.6,
+  "k": 0.096,
+  "sound": "honk",
+  "en": "I am Parasaurolophus! I had a long, hollow crest on my head. I may have used it to make loud honking sounds, like a trumpet! I ate plants.",
+  "ta": "நான் பாராசாரோலோபஸ்! என் தலையில் நீளமான, உள்ளே காலியான ஒரு கொண்டை இருந்தது. அதை வைத்து நான் எக்காளம் போல பெரிய சத்தம் போட்டிருக்கலாம்! நான் செடிகளைச் சாப்பிடுவேன்.",
+  "anims": {
+   "idle": "Animation"
+  },
+  "credit": [
+   "Parasaurolophus",
+   "kenchoo",
+   "https://sketchfab.com/3d-models/parasaurolophus-76e4a8b9f9b84ea4b4aaaee7cc5b7fed"
+  ],
+  "zoom": 70
+ },
+ {
+  "id": "stego",
+  "name": "Stegosaurus",
+  "ta_name": "ஸ்டெகோசாரஸ்",
+  "color": "#2bb673",
+  "food": "plants",
+  "size_m": 1.8,
+  "k": 0.202,
+  "sound": "grunt",
+  "en": "I am Stegosaurus! I had big plates on my back and sharp spikes on my tail. I lived so long ago that I never met T-Rex! I ate plants.",
+  "ta": "நான் ஸ்டெகோசாரஸ்! என் முதுகில் பெரிய தட்டுகளும், என் வாலில் கூர்மையான முட்களும் இருந்தன. நான் டி-ரெக்ஸுக்கு ரொம்ப காலம் முன்பே வாழ்ந்தேன்! நான் செடிகளைச் சாப்பிடுவேன்.",
+  "anims": {
+   "idle": "IdleA",
+   "walk": "Walk",
+   "roar": "Roar",
+   "move": "TailWhip"
+  },
+  "credit": [
+   "PBR Stegasaurus (Animated)",
+   "Ferocious Industries",
+   "https://sketchfab.com/3d-models/pbr-stegasaurus-animated-ec254ea1554941fe8a131f62db0faf3d"
+  ],
+  "zoom": 70
+ },
+ {
+  "id": "brachio",
+  "name": "Brachiosaurus",
+  "ta_name": "பிராக்கியோசாரஸ்",
+  "color": "#4cc9f0",
+  "food": "plants",
+  "size_m": 3.0,
+  "k": 0.1028,
+  "sound": "bellow",
+  "en": "I am Brachiosaurus! My front legs were longer than my back legs, so I could reach the leaves at the tops of tall trees. My head was as high as a three-storey building! I ate only plants.",
+  "ta": "நான் பிராக்கியோசாரஸ்! என் முன் கால்கள் பின் கால்களை விட நீளமானவை. அதனால் உயரமான மரங்களின் உச்சியில் உள்ள இலைகளை நான் சாப்பிடுவேன். என் தலை மூன்று மாடி கட்டிடம் அளவு உயரம்! நான் செடிகளை மட்டுமே சாப்பிடுவேன்.",
+  "anims": {
+   "idle": "Animation"
+  },
+  "credit": [
+   "Branchiosaurus",
+   "kenchoo",
+   "https://sketchfab.com/3d-models/branchiosaurus-cf45b96559a4468b9487a657acc3d7a3"
+  ],
+  "zoom": 88
+ },
+ {
+  "id": "pachy",
+  "name": "Pachycephalosaurus",
+  "ta_name": "பேக்கிசெபலோசாரஸ்",
+  "color": "#f15bb5",
+  "food": "plants",
+  "size_m": 1.2,
+  "k": 0.3523,
+  "sound": "grunt",
+  "en": "I am Pachycephalosaurus! My name means thick-headed lizard. The top of my head was a big dome of bone, as thick as a big book, with little bumps and spikes around it. I lived at the same time as T-Rex, and I mostly ate plants.",
+  "ta": "நான் பேக்கிசெபலோசாரஸ்! என் பெயருக்கு தடித்த தலை பல்லி என்று பொருள். என் தலையின் மேல் பகுதி ஒரு பெரிய எலும்பு குவிமாடம், அது ஒரு பெரிய புத்தகம் அளவு தடிமன், அதைச் சுற்றி சிறிய முட்கள் இருந்தன. நான் டி-ரெக்ஸ் வாழ்ந்த காலத்திலேயே வாழ்ந்தேன். நான் பெரும்பாலும் செடிகளைச் சாப்பிடுவேன்.",
+  "anims": {
+   "idle": "IdleA",
+   "walk": "Walk",
+   "roar": "Roar",
+   "move": "Headbutt"
+  },
+  "credit": [
+   "PBR Pachycephalasaurus (Animated)",
+   "Ferocious Industries",
+   "https://sketchfab.com/3d-models/pbr-pachycephalasaurus-animated-6eea5cee4afa4730bf75c6329a43e56d"
+  ],
+  "zoom": 75
+ },
+ {
+  "id": "ankylo",
+  "name": "Ankylosaurus",
+  "ta_name": "அங்கிலோசாரஸ்",
+  "color": "#c08552",
+  "food": "plants",
+  "size_m": 1.8,
+  "k": 0.3157,
+  "sound": "bellow",
+  "en": "I am Ankylosaurus! My body was covered in hard bony plates, like a suit of armour. At the end of my tail I had a big bony club, and I could swing it hard! I lived at the same time as T-Rex, and I ate low plants.",
+  "ta": "நான் அங்கிலோசாரஸ்! என் உடல் முழுவதும் கவசம் போல கடினமான எலும்புத் தட்டுகள் இருந்தன. என் வாலின் முனையில் ஒரு பெரிய எலும்பு கதாயுதம் இருந்தது, அதை நான் பலமாக வீசுவேன்! நான் டி-ரெக்ஸ் வாழ்ந்த காலத்திலேயே வாழ்ந்தேன். நான் தரைக்கு அருகில் உள்ள செடிகளைச் சாப்பிடுவேன்.",
+  "anims": {
+   "idle": "idle"
+  },
+  "credit": [
+   "Animated ankylosaurus",
+   "hcerretti",
+   "https://sketchfab.com/3d-models/animated-ankylosaurus-1a11ce7b6e754aff8d346e397439d19a"
+  ],
+  "zoom": 75
+ },
+ {
+  "id": "ptera",
+  "name": "Pteranodon",
+  "ta_name": "டெரனோடான்",
+  "color": "#a3e635",
+  "food": "fish",
+  "size_m": 1.6,
+  "k": 1.631,
+  "sound": "screech",
+  "en": "I am Pteranodon! I am not a dinosaur. I am a flying reptile! My wings were longer than a car, about six metres from tip to tip. I had no teeth, and I caught fish from the sea.",
+  "ta": "நான் டெரனோடான்! நான் டைனோசர் இல்லை. நான் ஒரு பறக்கும் ஊர்வன! என் இறக்கைகள் ஒரு காரை விட நீளமானவை, ஒரு முனையிலிருந்து மறு முனை வரை சுமார் ஆறு மீட்டர். எனக்குப் பற்கள் இல்லை. நான் கடலில் மீன் பிடித்துச் சாப்பிடுவேன்.",
+  "anims": {
+   "idle": "standing",
+   "walk": "walking",
+   "move": "flying"
+  },
+  "credit": [
+   "Pteranodon (Animated)",
+   "DogexorRexUwU",
+   "https://sketchfab.com/3d-models/pteranodon-animated-7d7683df41d1405283f160e81a5dff1b"
+  ],
+  "zoom": 52
+ }
+]
