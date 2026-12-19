@@ -53,6 +53,7 @@
   model-viewer[ar-status="session-started"] .vig { display:none; }
   .hint { position:absolute; top:84px; left:50%; transform:translateX(-50%); background:#0008; color:#fff; padding:8px 16px; border-radius:16px; font-size:18px; display:none; }
   model-viewer[ar-status="session-started"] .hint { display:block; }
+  .hint.lost { font-size:30px; font-weight:bold; background:#ff7a00; border:4px solid #fff; padding:14px 24px; border-radius:26px; top:40%; text-align:center; }
   .credit { position:absolute; left:10px; bottom:4px; font-size:11px; color:#fffc; text-shadow:0 1px 2px #000; pointer-events:none; }
   model-viewer[ar-status="session-started"] .credit { display:none; }
   .credits { margin:28px auto 10px; max-width:760px; font-size:12px; color:#fff9; line-height:1.5; }
@@ -94,8 +95,8 @@
 
 <script>
 const UI = {
-  en: { sub:"Pick a dinosaur!", meat:"Meat eater", plants:"Plant eater", fish:"Fish eater", roar:"🦖 Roar", walk:"🚶 Walk", stop:"✋ Stop", jump:"⭐ Move", facts:"🔊 Facts", ar:"📱 Put it in my room!", hint:"Move the tablet slowly over the floor", back:"⬅ Back" },
-  ta: { sub:"ஒரு டைனோசரைத் தேர்ந்தெடு!", meat:"இறைச்சி உண்ணும்", plants:"செடி உண்ணும்", fish:"மீன் உண்ணும்", roar:"🦖 கர்ஜனை", walk:"🚶 நட", stop:"✋ நில்", jump:"⭐ அசைவு", facts:"🔊 தகவல்", ar:"📱 என் அறையில் வை!", hint:"டேப்லெட்டை தரையின் மேல் மெதுவாக நகர்த்து", back:"⬅ பின் செல்" }
+  en: { sub:"Pick a dinosaur!", meat:"Meat eater", plants:"Plant eater", fish:"Fish eater", roar:"🦖 Roar", walk:"🚶 Walk", stop:"✋ Stop", jump:"⭐ Move", facts:"🔊 Facts", ar:"📱 Put it in my room!", hint:"Move the tablet slowly over the floor", lost:"🐢 Slowly! Point at the floor to find the dino", back:"⬅ Back" },
+  ta: { sub:"ஒரு டைனோசரைத் தேர்ந்தெடு!", meat:"இறைச்சி உண்ணும்", plants:"செடி உண்ணும்", fish:"மீன் உண்ணும்", roar:"🦖 கர்ஜனை", walk:"🚶 நட", stop:"✋ நில்", jump:"⭐ அசைவு", facts:"🔊 தகவல்", ar:"📱 என் அறையில் வை!", hint:"டேப்லெட்டை தரையின் மேல் மெதுவாக நகர்த்து", lost:"🐢 மெதுவாக! டைனோவைக் கண்டுபிடிக்க தரையைக் காட்டு", back:"⬅ பின் செல்" }
 };
 let lang = localStorage.getItem("dinoLang") || "en";
 let dinos = [], cur = null, walking = false;
@@ -160,6 +161,11 @@ $("arb").onclick = () => {
 // AR worked once, then only flickered on later tries (tablet, Dec 18). After each AR visit,
 // reload the page fresh and reopen the same dino, so every AR try starts like the first one.
 let arWasOn = false;
+// Fast tablet moves make AR lose track and hide the dino (Dec 18): show a big "slowly" sign until it's found again.
+mv.addEventListener("ar-tracking", e => {
+  const lost = e.detail.status === "not-tracking", h = $("hint");
+  h.classList.toggle("lost", lost); h.textContent = lost ? UI[lang].lost : UI[lang].hint;
+});
 mv.addEventListener("ar-status", e => {
   const st = e.detail.status;
   if (st === "session-started") arWasOn = true;
