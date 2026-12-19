@@ -151,7 +151,7 @@ mv.addEventListener("finished", () => { mv.animationName = clip(walking ? "walk"
 $("roar").onclick = () => { sfx.src = `audio/${cur.id}_sound.mp3`; sfx.play(); once("roar"); };
 $("jump").onclick = () => once("move");
 // AR: show each dino a little bigger in the room than in the viewer (Sugan, Dec 18).
-const AR_BOOST = 1.5;
+const AR_BOOST = 1.2; // was 1.5; Sugan wanted him a bit further back (Dec 18 20:16)
 $("arb").onclick = () => {
   const k = cur.k * (cur.ar ?? AR_BOOST);
   mv.scale = `${k} ${k} ${k}`;
