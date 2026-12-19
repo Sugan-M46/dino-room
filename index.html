@@ -69,10 +69,10 @@
 </div>
 
 <div id="view">
-  <model-viewer id="mv" camera-orbit="-55deg 80deg 62%" camera-controls touch-action="pan-y" autoplay
+  <model-viewer id="mv" camera-orbit="-55deg 80deg 62%" camera-controls touch-action="pan-y" disable-pan min-camera-orbit="auto 20deg 80%" max-camera-orbit="auto 95deg 120%" autoplay
       skybox-image="env/rolling_hills_1k.hdr" skybox-height="1.6m" tone-mapping="agx" shadow-intensity="1.4" shadow-softness="0.6" exposure="1.15"
       interpolation-decay="320"
-      ar ar-modes="webxr scene-viewer" ar-scale="auto" ar-placement="floor" animation-crossfade-duration="350" interaction-prompt="none">
+      ar ar-modes="webxr scene-viewer" ar-scale="fixed" ar-placement="floor" animation-crossfade-duration="350" interaction-prompt="none">
     <div slot="ar-button" style="display:none"></div>
     <div class="vig"></div>
     <button class="big b-ar ar-btn" id="arb">📱 Put it in my room!</button>
