@@ -157,8 +157,16 @@ $("arb").onclick = () => {
   mv.scale = `${k} ${k} ${k}`;
   requestAnimationFrame(() => requestAnimationFrame(() => mv.activateAR()));
 };
+// AR worked once, then only flickered on later tries (tablet, Dec 18). After each AR visit,
+// reload the page fresh and reopen the same dino, so every AR try starts like the first one.
+let arWasOn = false;
 mv.addEventListener("ar-status", e => {
-  if ((e.detail.status === "not-presenting" || e.detail.status === "failed") && cur) mv.scale = `${cur.k} ${cur.k} ${cur.k}`;
+  const st = e.detail.status;
+  if (st === "session-started") arWasOn = true;
+  if ((st === "not-presenting" || st === "failed") && cur) {
+    mv.scale = `${cur.k} ${cur.k} ${cur.k}`;
+    if (arWasOn) { try { sessionStorage.setItem("dinoReopen", cur.id); } catch (_) {} location.reload(); }
+  }
 });
 $("walk").onclick = () => {
   walking = !walking; $("walk").textContent = walking ? UI[lang].stop : UI[lang].walk;
@@ -174,6 +182,8 @@ $("back").onclick = () => {
 };
 document.querySelectorAll(".lang button").forEach(b => b.onclick = () => setLang(b.dataset.l));
 fetch("dinos.json").then(r => r.json()).then(d => { dinos = d; setLang(lang);
+  let re = null; try { re = sessionStorage.getItem("dinoReopen"); sessionStorage.removeItem("dinoReopen"); } catch (_) {}
+  if (re && dinos.some(x => x.id === re)) open(re);
   $("credits").innerHTML = "3D models (CC BY 4.0, resized and converted for tablets): " + d.map(x =>
     `<a href="${x.credit[2]}">${x.credit[0]}</a> by ${x.credit[1]}`).join(" · ") +
     " · <a href=\"https://creativecommons.org/licenses/by/4.0/\">licence</a>. Forest sky: Poly Haven (CC0).";
