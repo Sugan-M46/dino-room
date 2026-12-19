@@ -31,10 +31,11 @@
 
   #view { display:none; position:fixed; inset:0; }
   model-viewer { width:100%; height:100%; background:linear-gradient(#bfe8ff 0%,#e9f9e4 70%,#b9dca0 100%); --poster-color:transparent; }
-  .top { position:absolute; top:14px; left:14px; right:14px; display:flex; align-items:center; gap:12px; pointer-events:none; }
+  .top { position:absolute; z-index:2; top:14px; left:14px; right:14px; display:flex; align-items:center; gap:12px; pointer-events:none; }
   .top > * { pointer-events:auto; }
   .big { font-size:24px; font-weight:bold; border:none; border-radius:22px; padding:14px 20px; box-shadow:0 5px 0 #0004; color:#fff; }
-  .back { background:#5b4636; }
+  .back { background:#ff7a00; border:4px solid #fff; font-size:30px; padding:16px 26px; border-radius:30px; box-shadow:0 6px 0 #a34700, 0 0 18px #fff8; }
+  .back:active { transform:translateY(3px); box-shadow:0 3px 0 #a34700; }
   .title { flex:1; text-align:center; font-size:30px; font-weight:bold; color:#fff; text-shadow:0 2px 6px #000c; }
   .bar { position:absolute; bottom:18px; left:0; right:0; display:flex; justify-content:center; flex-wrap:wrap; gap:12px; padding:0 10px; }
   .b-roar { background:#e8553d; } .b-walk { background:#2b9bd6; } .b-jump { background:#9b5de5; } .b-facts { background:#2bb673; }
@@ -44,9 +45,9 @@
     padding:14px 20px; font-size:21px; line-height:1.35; display:none; box-shadow:0 6px 0 #0003; }
   model-viewer[ar-status="session-started"] .ar-btn { display:none; }
   /* Cinematic vignette (hidden in AR) */
-  #view::after { content:""; position:fixed; inset:0; pointer-events:none;
+  .vig { position:absolute; inset:0; pointer-events:none;
     background:radial-gradient(ellipse at center, transparent 55%, #0007 100%); }
-  #view:has(model-viewer[ar-status="session-started"])::after { display:none; }
+  model-viewer[ar-status="session-started"] .vig { display:none; }
   .hint { position:absolute; top:84px; left:50%; transform:translateX(-50%); background:#0008; color:#fff; padding:8px 16px; border-radius:16px; font-size:18px; display:none; }
   model-viewer[ar-status="session-started"] .hint { display:block; }
   .credit { position:absolute; left:10px; bottom:4px; font-size:11px; color:#fffc; text-shadow:0 1px 2px #000; pointer-events:none; }
@@ -70,10 +71,11 @@
       interpolation-decay="320"
       ar ar-modes="webxr scene-viewer" ar-scale="auto" ar-placement="floor" animation-crossfade-duration="350" interaction-prompt="none">
     <div slot="ar-button" style="display:none"></div>
+    <div class="vig"></div>
     <button class="big b-ar ar-btn" id="arb">📱 Put it in my room!</button>
     <div class="hint" id="hint">Move the tablet slowly over the floor</div>
     <div class="top">
-      <button class="big back" id="back">⬅</button>
+      <button class="big back" id="back">⬅ Back</button>
       <div class="title" id="title"></div>
     </div>
     <div id="fact"></div>
@@ -89,8 +91,8 @@
 
 <script>
 const UI = {
-  en: { sub:"Pick a dinosaur!", meat:"Meat eater", plants:"Plant eater", fish:"Fish eater", roar:"🦖 Roar", walk:"🚶 Walk", stop:"✋ Stop", jump:"⭐ Move", facts:"🔊 Facts", ar:"📱 Put it in my room!", hint:"Move the tablet slowly over the floor" },
-  ta: { sub:"ஒரு டைனோசரைத் தேர்ந்தெடு!", meat:"இறைச்சி உண்ணும்", plants:"செடி உண்ணும்", fish:"மீன் உண்ணும்", roar:"🦖 கர்ஜனை", walk:"🚶 நட", stop:"✋ நில்", jump:"⭐ அசைவு", facts:"🔊 தகவல்", ar:"📱 என் அறையில் வை!", hint:"டேப்லெட்டை தரையின் மேல் மெதுவாக நகர்த்து" }
+  en: { sub:"Pick a dinosaur!", meat:"Meat eater", plants:"Plant eater", fish:"Fish eater", roar:"🦖 Roar", walk:"🚶 Walk", stop:"✋ Stop", jump:"⭐ Move", facts:"🔊 Facts", ar:"📱 Put it in my room!", hint:"Move the tablet slowly over the floor", back:"⬅ Back" },
+  ta: { sub:"ஒரு டைனோசரைத் தேர்ந்தெடு!", meat:"இறைச்சி உண்ணும்", plants:"செடி உண்ணும்", fish:"மீன் உண்ணும்", roar:"🦖 கர்ஜனை", walk:"🚶 நட", stop:"✋ நில்", jump:"⭐ அசைவு", facts:"🔊 தகவல்", ar:"📱 என் அறையில் வை!", hint:"டேப்லெட்டை தரையின் மேல் மெதுவாக நகர்த்து", back:"⬅ பின் செல்" }
 };
 let lang = localStorage.getItem("dinoLang") || "en";
 let dinos = [], cur = null, walking = false;
@@ -104,7 +106,7 @@ function setLang(l) {
   document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.l === l));
   const u = UI[l];
   $("sub").textContent = u.sub; $("roar").textContent = u.roar; $("jump").textContent = u.jump;
-  $("facts").textContent = u.facts; $("arb").textContent = u.ar; $("hint").textContent = u.hint;
+  $("facts").textContent = u.facts; $("arb").textContent = u.ar; $("hint").textContent = u.hint; $("back").textContent = u.back;
   $("walk").textContent = walking ? u.stop : u.walk;
   renderGrid();
   if (cur) $("title").textContent = l === "ta" ? cur.ta_name : cur.name;
