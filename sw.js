@@ -1,5 +1,5 @@
 ﻿// Dino Room offline cache. Page + dino list: network first (updates show up). Models, sounds, pictures: cache first.
-const C = "dinoroom-v3", SHELL = ["./", "index.html", "dinos.json", "manifest.json", "icon-192.png", "icon-512.png", "vendor/model-viewer.min.js", "env/rolling_hills_1k.hdr"];
+const C = "dinoroom-v4", SHELL = ["./", "index.html", "dinos.json", "manifest.json", "icon-192.png", "icon-512.png", "vendor/model-viewer.min.js", "env/rolling_hills_1k.hdr"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith("dinoroom-") && x !== C).map(x => caches.delete(x))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {
