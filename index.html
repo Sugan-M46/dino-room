@@ -173,6 +173,22 @@ fetch("dinos.json").then(r => r.json()).then(d => { dinos = d; setLang(lang);
     `<a href="${x.credit[2]}">${x.credit[0]}</a> by ${x.credit[1]}`).join(" · ") +
     " · <a href=\"https://creativecommons.org/licenses/by/4.0/\">licence</a>. Forest sky: Poly Haven (CC0).";
 });
+// Problem box (Dec 18): the tablet went blank on taps; show what broke + a reload button.
+function oops(msg) {
+  let box = $("oops");
+  if (!box) {
+    box = document.createElement("div"); box.id = "oops";
+    box.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99;background:#fff8e7;border:5px solid #e8553d;border-radius:22px;padding:18px 22px;max-width:90%;font-size:18px;text-align:center;box-shadow:0 8px 0 #0005";
+    box.innerHTML = '<div style="font-size:26px;font-weight:bold">😴 Dino fell asleep</div><div id="oopsMsg" style="margin:8px 0 14px;color:#6a5a48;font-size:14px;word-break:break-word"></div><button class="big" style="background:#2bb673" onclick="location.reload()">🔄 Wake up!</button>';
+    document.body.appendChild(box);
+  }
+  $("oopsMsg").textContent = String(msg).slice(0, 200);
+}
+mv.addEventListener("error", e => oops("viewer: " + (e.detail && (e.detail.type || e.detail.sourceError) || "error")));
+window.addEventListener("error", e => { if (!/ResizeObserver/.test(e.message)) oops("page: " + e.message); });
+window.addEventListener("unhandledrejection", e => { const r = e.reason;
+  if (r && /AbortError|NotAllowedError/.test(r.name)) return; // sound cut off by another tap: harmless
+  oops("promise: " + (r && r.message || r)); });
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
