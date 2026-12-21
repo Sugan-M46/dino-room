@@ -57,6 +57,11 @@
   .hint.lost { font-size:30px; font-weight:bold; background:#ff7a00; border:4px solid #fff; padding:14px 24px; border-radius:26px; top:40%; text-align:center; }
   .credit { position:absolute; left:10px; bottom:4px; font-size:11px; color:#fffc; text-shadow:0 1px 2px #000; pointer-events:none; }
   model-viewer[ar-status="session-started"] .credit, model-viewer[ar-status="object-placed"] .credit { display:none; }
+  /* Dec 21: camera mode for tablets without ARCore (Tab A9+): live camera behind the dino, no floor tracking. */
+  #camv { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none; background:#000; }
+  #view.cam #camv { display:block; }
+  #view.cam model-viewer { position:relative; background:transparent; }
+  #view.cam .vig { display:none; }
   .credits { margin:28px auto 10px; max-width:760px; font-size:12px; color:#fff9; line-height:1.5; }
   .credits a { color:#fffc; }
 </style>
@@ -71,6 +76,7 @@
 </div>
 
 <div id="view">
+  <video id="camv" playsinline muted autoplay></video>
   <model-viewer id="mv" camera-orbit="-55deg 80deg 62%" camera-controls touch-action="pan-y" disable-pan min-camera-orbit="auto 20deg 80%" max-camera-orbit="auto 95deg 120%" autoplay
       skybox-image="env/rolling_hills_1k.hdr" skybox-height="1.6m" tone-mapping="agx" shadow-intensity="1.4" shadow-softness="0.6" exposure="1.15"
       interpolation-decay="320"
@@ -78,6 +84,7 @@
     <div slot="ar-button" style="display:none"></div>
     <div class="vig"></div>
     <button class="big b-ar ar-btn" id="arb">📱 Put it in my room!</button>
+    <button class="big b-ar ar-btn" id="camb" style="display:none">📷 Put it in my room!</button>
     <div class="hint" id="hint">Move the tablet slowly over the floor</div>
     <div class="top">
       <button class="big back" id="back">⬅ Back</button>
@@ -96,8 +103,8 @@
 
 <script>
 const UI = {
-  en: { sub:"Pick a dinosaur!", meat:"Meat eater", plants:"Plant eater", fish:"Fish eater", roar:"🦖 Roar", walk:"🚶 Walk", stop:"✋ Stop", jump:"⭐ Move", facts:"🔊 Facts", ar:"📱 Put it in my room!", hint:"Move the tablet slowly over the floor", lost:"🐢 Slowly! Point at the floor to find the dino", back:"⬅ Back" },
-  ta: { sub:"ஒரு டைனோசரைத் தேர்ந்தெடு!", meat:"இறைச்சி உண்ணும்", plants:"செடி உண்ணும்", fish:"மீன் உண்ணும்", roar:"🦖 கர்ஜனை", walk:"🚶 நட", stop:"✋ நில்", jump:"⭐ அசைவு", facts:"🔊 தகவல்", ar:"📱 என் அறையில் வை!", hint:"டேப்லெட்டை தரையின் மேல் மெதுவாக நகர்த்து", lost:"🐢 மெதுவாக! டைனோவைக் கண்டுபிடிக்க தரையைக் காட்டு", back:"⬅ பின் செல்" }
+  en: { sub:"Pick a dinosaur!", meat:"Meat eater", plants:"Plant eater", fish:"Fish eater", roar:"🦖 Roar", walk:"🚶 Walk", stop:"✋ Stop", jump:"⭐ Move", facts:"🔊 Facts", ar:"📱 Put it in my room!", cam:"📷 Put it in my room!", forest:"🌳 Back to the forest", hint:"Move the tablet slowly over the floor", lost:"🐢 Slowly! Point at the floor to find the dino", back:"⬅ Back" },
+  ta: { sub:"ஒரு டைனோசரைத் தேர்ந்தெடு!", meat:"இறைச்சி உண்ணும்", plants:"செடி உண்ணும்", fish:"மீன் உண்ணும்", roar:"🦖 கர்ஜனை", walk:"🚶 நட", stop:"✋ நில்", jump:"⭐ அசைவு", facts:"🔊 தகவல்", ar:"📱 என் அறையில் வை!", cam:"📷 என் அறையில் வை!", forest:"🌳 காட்டுக்குத் திரும்பு", hint:"டேப்லெட்டை தரையின் மேல் மெதுவாக நகர்த்து", lost:"🐢 மெதுவாக! டைனோவைக் கண்டுபிடிக்க தரையைக் காட்டு", back:"⬅ பின் செல்" }
 };
 let lang = localStorage.getItem("dinoLang") || "en";
 let dinos = [], cur = null, walking = false;
@@ -113,6 +120,7 @@ function setLang(l) {
   $("sub").textContent = u.sub; $("roar").textContent = u.roar; $("jump").textContent = u.jump;
   $("facts").textContent = u.facts; $("arb").textContent = u.ar; $("hint").textContent = u.hint; $("back").textContent = u.back;
   $("walk").textContent = walking ? u.stop : u.walk;
+  $("camb").textContent = camOn ? u.forest : u.cam;
   renderGrid();
   if (cur) $("title").textContent = l === "ta" ? cur.ta_name : cur.name;
 }
@@ -142,7 +150,7 @@ function open(id) {
 }
 mv.addEventListener("load", intro);
 function intro() {
-  $("arb").style.display = mv.canActivateAR ? "" : "none";
+  showArButtons();
   mv.animationName = clip("idle"); mv.play();
   // Cinematic intro: start low and wide, then glide round to the hero angle.
   mv.interpolationDecay = 0; mv.cameraOrbit = "-150deg 88deg 110%"; mv.jumpCameraToGoal();
@@ -175,6 +183,40 @@ $("arb").onclick = () => {
   mv.scale = `${k} ${k} ${k}`;
   requestAnimationFrame(() => requestAnimationFrame(() => mv.activateAR()));
 };
+// Dec 21: the Tab A9+ has no ARCore, so real AR can't run there. If the device can't do AR
+// (WebXR says no on Android, or no AR at all), show a camera mode instead: the back camera fills the
+// screen and the dino stands on top (drag to spin, pinch to zoom, two fingers to move). No floor lock.
+let arOK = null, camOn = false, camStream = null;
+const isAndroid = /Android/i.test(navigator.userAgent);
+const hasCam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+if (navigator.xr && navigator.xr.isSessionSupported)
+  navigator.xr.isSessionSupported("immersive-ar").then(v => { arOK = v; showArButtons(); }).catch(() => { arOK = false; showArButtons(); });
+else arOK = false;
+function showArButtons() {
+  const realAR = mv.canActivateAR && (isAndroid ? arOK === true : true) && !/[?&]cam=1/.test(location.search);
+  $("arb").style.display = realAR && !camOn ? "" : "none";
+  $("camb").style.display = !realAR && hasCam && (arOK !== null || !isAndroid) ? "" : "none";
+}
+async function camStart() {
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+  } catch (e) { oops("camera: " + (e.name || e)); return; }
+  $("camv").srcObject = camStream; $("camv").play().catch(() => {});
+  camOn = true; $("view").classList.add("cam");
+  mv.skyboxImage = null; mv.environmentImage = "env/rolling_hills_1k.hdr"; // keep the forest light on the dino
+  mv.removeAttribute("disable-pan");
+  $("camb").textContent = UI[lang].forest; showArButtons();
+}
+function camStop() {
+  if (camStream) camStream.getTracks().forEach(t => t.stop());
+  camStream = null; $("camv").srcObject = null;
+  if (!camOn) return;
+  camOn = false; $("view").classList.remove("cam");
+  mv.skyboxImage = "env/rolling_hills_1k.hdr"; mv.setAttribute("disable-pan", "");
+  $("camb").textContent = UI[lang].cam; showArButtons();
+}
+$("camb").onclick = () => camOn ? camStop() : camStart();
+document.addEventListener("visibilitychange", () => { if (document.hidden) camStop(); });
 // AR worked once, then only flickered on later tries (tablet, Dec 18). After each AR visit,
 // reload the page fresh and reopen the same dino, so every AR try starts like the first one.
 let arWasOn = false, goMenu = false;
@@ -221,6 +263,7 @@ function goBack() {
     setTimeout(() => location.reload(), 1500); // safety net if AR doesn't close by itself
     return;
   }
+  camStop();
   if (walking) { walking = false; mv.animationName = clip("idle"); mv.play(); }
   $("view").style.display = "none"; $("menu").style.display = "block";
 }
