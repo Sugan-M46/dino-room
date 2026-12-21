@@ -175,7 +175,12 @@ mv.addEventListener("ar-tracking", e => {
 });
 // Dec 20: tapping Roar/Walk/Move in AR also counted as an AR "tap to move", so the dino jumped to where the
 // finger was (off the floor or out of view) and seemed to vanish. Taps on the buttons now stay button taps only.
-mv.addEventListener("beforexrselect", e => { if (e.target.closest && e.target.closest("button, .bar, #fact, .hint")) e.preventDefault(); });
+// Dec 21: Sugan said yes to locking the dino once it lands on the floor. After "object-placed", every AR tap
+// is blocked from reaching model-viewer, so a finger can't drag or spin the dino away. Leaving AR unlocks it.
+mv.addEventListener("beforexrselect", e => {
+  if (mv.getAttribute("ar-status") === "object-placed") { e.preventDefault(); return; }
+  if (e.target.closest && e.target.closest("button, .bar, #fact, .hint")) e.preventDefault();
+});
 mv.addEventListener("ar-status", e => {
   const st = e.detail.status;
   if (st === "session-started") arWasOn = true;
