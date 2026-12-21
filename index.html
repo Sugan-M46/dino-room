@@ -169,16 +169,30 @@ const AR_BOOST = 1.2; // was 1.5; Sugan wanted him a bit further back (Dec 18 20
 // Dec 21: the web AR kept losing the dino on the tablet. Sugan picked Google's Scene Viewer (ARCore app):
 // on Android the button opens it with models/ar/<id>.glb (size baked in by scripts/dino_ar/make_ar_glb.py,
 // idle clip first). resizable=false keeps the size fixed. Other devices keep the old web AR.
+// Dec 21 (v15): on the Tab A9+ Chrome still said "AR ok", so the button tried Scene Viewer and nothing happened.
+// Now if Scene Viewer can't open, Chrome comes back with ?cam=1 (fallback URL) or the page is still showing
+// after 2.5 s: switch to camera mode, reopen the same dino, start the camera, and remember it on this device.
 const sceneViewerURL = d => {
   const file = new URL(`models/ar/${d.id}.glb`, location.href).href;
-  const back = location.href.split("#")[0];
+  const u = new URL(location.href.split("#")[0]); u.searchParams.set("cam", "1");
+  const back = u.href;
   return "intent://arvr.google.com/scene-viewer/1.0?file=" + encodeURIComponent(file) +
     "&mode=ar_preferred&resizable=false&title=" + encodeURIComponent(d.name) +
     "#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;S.browser_fallback_url=" +
     encodeURIComponent(back) + ";end;";
 };
 $("arb").onclick = () => {
-  if (/Android/i.test(navigator.userAgent)) { location.href = sceneViewerURL(cur); return; }
+  if (/Android/i.test(navigator.userAgent)) {
+    try { sessionStorage.setItem("dinoReopen", cur.id); sessionStorage.setItem("camAuto", "1"); } catch (_) {}
+    let left = false; const mark = () => { if (document.hidden) left = true; };
+    document.addEventListener("visibilitychange", mark);
+    setTimeout(() => {
+      document.removeEventListener("visibilitychange", mark);
+      if (left || document.hidden) { try { sessionStorage.removeItem("camAuto"); sessionStorage.removeItem("dinoReopen"); } catch (_) {} return; }
+      noSV(); camStart(); // still here: Scene Viewer didn't open
+    }, 2500);
+    location.href = sceneViewerURL(cur); return;
+  }
   const k = cur.k * (cur.ar ?? AR_BOOST);
   mv.scale = `${k} ${k} ${k}`;
   requestAnimationFrame(() => requestAnimationFrame(() => mv.activateAR()));
@@ -192,8 +206,11 @@ const hasCam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
 if (navigator.xr && navigator.xr.isSessionSupported)
   navigator.xr.isSessionSupported("immersive-ar").then(v => { arOK = v; showArButtons(); }).catch(() => { arOK = false; showArButtons(); });
 else arOK = false;
+let svMissing = false; try { svMissing = localStorage.getItem("noSceneViewer") === "1"; } catch (_) {}
+if (/[?&]cam=1/.test(location.search)) svMissing = true;
+function noSV() { svMissing = true; try { localStorage.setItem("noSceneViewer", "1"); } catch (_) {} showArButtons(); }
 function showArButtons() {
-  const realAR = mv.canActivateAR && (isAndroid ? arOK === true : true) && !/[?&]cam=1/.test(location.search);
+  const realAR = mv.canActivateAR && (isAndroid ? arOK === true : true) && !svMissing;
   $("arb").style.display = realAR && !camOn ? "" : "none";
   $("camb").style.display = !realAR && hasCam && (arOK !== null || !isAndroid) ? "" : "none";
 }
@@ -272,7 +289,8 @@ window.addEventListener("popstate", () => { if ($("view").style.display === "blo
 document.querySelectorAll(".lang button").forEach(b => b.onclick = () => setLang(b.dataset.l));
 fetch("dinos.json").then(r => r.json()).then(d => { dinos = d; setLang(lang);
   let re = null; try { re = sessionStorage.getItem("dinoReopen"); sessionStorage.removeItem("dinoReopen"); } catch (_) {}
-  if (re && dinos.some(x => x.id === re)) open(re);
+  let auto = null; try { auto = sessionStorage.getItem("camAuto"); sessionStorage.removeItem("camAuto"); } catch (_) {}
+  if (re && dinos.some(x => x.id === re)) { open(re); if (auto && /[?&]cam=1/.test(location.search)) { noSV(); camStart(); } }
   $("credits").innerHTML = "3D models (CC BY 4.0, resized and converted for tablets): " + d.map(x =>
     `<a href="${x.credit[2]}">${x.credit[0]}</a> by ${x.credit[1]}`).join(" · ") +
     " · <a href=\"https://creativecommons.org/licenses/by/4.0/\">licence</a>. Forest sky: Poly Haven (CC0).";
