@@ -39,7 +39,7 @@
   .big { font-size:24px; font-weight:bold; border:none; border-radius:22px; padding:14px 20px; box-shadow:0 5px 0 #0004; color:#fff; }
   .back { background:#ff7a00; border:4px solid #fff; font-size:30px; padding:16px 26px; border-radius:30px; box-shadow:0 6px 0 #a34700, 0 0 18px #fff8; }
   .back:active { transform:translateY(3px); box-shadow:0 3px 0 #a34700; }
-  .title { flex:1; text-align:center; font-size:30px; font-weight:bold; color:#fff; text-shadow:0 2px 6px #000c; }
+  .title { pointer-events:none !important; flex:1; text-align:center; font-size:30px; font-weight:bold; color:#fff; text-shadow:0 2px 6px #000c; }
   .bar { position:absolute; bottom:18px; left:0; right:0; display:flex; justify-content:center; flex-wrap:wrap; gap:12px; padding:0 10px; }
   .b-roar { background:#e8553d; } .b-walk { background:#2b9bd6; } .b-jump { background:#9b5de5; } .b-facts { background:#2bb673; }
   .b-ar { background:#ffb400; color:#2b2118; font-size:26px; }
@@ -52,7 +52,8 @@
     background:radial-gradient(ellipse at center, transparent 55%, #0007 100%); }
   model-viewer[ar-status="session-started"] .vig, model-viewer[ar-status="object-placed"] .vig { display:none; }
   .hint { position:absolute; top:84px; left:50%; transform:translateX(-50%); background:#0008; color:#fff; padding:8px 16px; border-radius:16px; font-size:18px; display:none; }
-  model-viewer[ar-status="session-started"] .hint, model-viewer[ar-status="object-placed"] .hint { display:block; }
+  /* Dec 20: the "move slowly" hint only until the dino is placed; after that only the big "lost" sign shows. */
+  model-viewer[ar-status="session-started"] .hint, model-viewer[ar-status="object-placed"] .hint.lost { display:block; }
   .hint.lost { font-size:30px; font-weight:bold; background:#ff7a00; border:4px solid #fff; padding:14px 24px; border-radius:26px; top:40%; text-align:center; }
   .credit { position:absolute; left:10px; bottom:4px; font-size:11px; color:#fffc; text-shadow:0 1px 2px #000; pointer-events:none; }
   model-viewer[ar-status="session-started"] .credit, model-viewer[ar-status="object-placed"] .credit { display:none; }
@@ -133,16 +134,20 @@ function open(id) {
   $("credit").textContent = `Model: "${cur.credit[0]}" by ${cur.credit[1]}, CC BY 4.0 (resized)`;
   // Fixed per-model scale (skinned bounds are unreliable to measure live).
   mv.scale = `${cur.k} ${cur.k} ${cur.k}`;
-  mv.src = `models/${id}.glb`;
+  const src = `models/${id}.glb`;
+  // Dec 20: same dino again = no new "load", so reset it here (it kept running after Walk > Back).
+  if (mv.getAttribute("src") === src) intro(); else mv.src = src;
   $("menu").style.display = "none"; $("view").style.display = "block";
+  if (!history.state || !history.state.dino) history.pushState({ dino: id }, ""); // tablet back key = Back button
 }
-mv.addEventListener("load", () => {
+mv.addEventListener("load", intro);
+function intro() {
   $("arb").style.display = mv.canActivateAR ? "" : "none";
   mv.animationName = clip("idle"); mv.play();
   // Cinematic intro: start low and wide, then glide round to the hero angle.
   mv.interpolationDecay = 0; mv.cameraOrbit = "-150deg 88deg 110%"; mv.jumpCameraToGoal();
   requestAnimationFrame(() => { mv.interpolationDecay = 320; mv.cameraOrbit = `-55deg 80deg ${cur.zoom || 70}%`; });
-});
+}
 function once(key) {
   const n = clip(key); if (!n) return;
   walking = false; $("walk").textContent = UI[lang].walk;
@@ -160,7 +165,9 @@ $("arb").onclick = () => {
 };
 // AR worked once, then only flickered on later tries (tablet, Dec 18). After each AR visit,
 // reload the page fresh and reopen the same dino, so every AR try starts like the first one.
-let arWasOn = false;
+let arWasOn = false, goMenu = false;
+if (history.state && history.state.dino) history.replaceState(null, ""); // after an AR reload, start the back-key history clean
+const inAR = () => /session-started|object-placed/.test(mv.getAttribute("ar-status") || "");
 // Fast tablet moves make AR lose track and hide the dino (Dec 18): show a big "slowly" sign until it's found again.
 mv.addEventListener("ar-tracking", e => {
   const lost = e.detail.status === "not-tracking", h = $("hint");
@@ -174,7 +181,7 @@ mv.addEventListener("ar-status", e => {
   if (st === "session-started") arWasOn = true;
   if ((st === "not-presenting" || st === "failed") && cur) {
     mv.scale = `${cur.k} ${cur.k} ${cur.k}`;
-    if (arWasOn) { try { sessionStorage.setItem("dinoReopen", cur.id); } catch (_) {} location.reload(); }
+    if (arWasOn) { try { if (!goMenu) sessionStorage.setItem("dinoReopen", cur.id); } catch (_) {} location.reload(); }
   }
 });
 $("walk").onclick = () => {
@@ -186,9 +193,22 @@ $("facts").onclick = () => {
   voice.src = `audio/${cur.id}_${lang}.mp3`; voice.play();
   voice.onended = () => { f.style.display = "none"; };
 };
-$("back").onclick = () => {
-  voice.pause(); sfx.pause(); $("view").style.display = "none"; $("menu").style.display = "block";
-};
+function goBack() {
+  voice.pause(); sfx.pause();
+  // Dec 20: Back inside AR used to hide the screen while the camera kept running (no buttons left).
+  // Now it closes AR properly first; the page then reloads straight to the menu.
+  if (inAR()) {
+    goMenu = true;
+    const x = mv.shadowRoot && mv.shadowRoot.querySelector(".slot.exit-webxr-ar-button");
+    if (x) x.click();
+    setTimeout(() => location.reload(), 1500); // safety net if AR doesn't close by itself
+    return;
+  }
+  if (walking) { walking = false; mv.animationName = clip("idle"); mv.play(); }
+  $("view").style.display = "none"; $("menu").style.display = "block";
+}
+$("back").onclick = () => { if (history.state && history.state.dino) history.back(); else goBack(); };
+window.addEventListener("popstate", () => { if ($("view").style.display === "block") goBack(); });
 document.querySelectorAll(".lang button").forEach(b => b.onclick = () => setLang(b.dataset.l));
 fetch("dinos.json").then(r => r.json()).then(d => { dinos = d; setLang(lang);
   let re = null; try { re = sessionStorage.getItem("dinoReopen"); sessionStorage.removeItem("dinoReopen"); } catch (_) {}
@@ -211,7 +231,7 @@ function oops(msg) {
 mv.addEventListener("error", e => oops("viewer: " + (e.detail && (e.detail.type || e.detail.sourceError) || "error")));
 window.addEventListener("error", e => { if (!/ResizeObserver/.test(e.message)) oops("page: " + e.message); });
 window.addEventListener("unhandledrejection", e => { const r = e.reason;
-  if (r && /AbortError|NotAllowedError/.test(r.name)) return; // sound cut off by another tap: harmless
+  if (r && /AbortError|NotAllowedError|NotSupportedError/.test(r.name)) return; // sound cut off by another tap: harmless
   oops("promise: " + (r && r.message || r)); });
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
