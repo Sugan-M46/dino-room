@@ -46,16 +46,16 @@
   .ar-btn { position:absolute; top:84px; left:50%; transform:translateX(-50%); }
   #fact { position:absolute; left:50%; transform:translateX(-50%); bottom:100px; width:min(92%,720px); background:#fff8e7ee; border-radius:22px;
     padding:14px 20px; font-size:21px; line-height:1.35; display:none; box-shadow:0 6px 0 #0003; }
-  model-viewer[ar-status="session-started"] .ar-btn { display:none; }
+  model-viewer[ar-status="session-started"] .ar-btn, model-viewer[ar-status="object-placed"] .ar-btn { display:none; }
   /* Cinematic vignette (hidden in AR) */
   .vig { position:absolute; inset:0; pointer-events:none;
     background:radial-gradient(ellipse at center, transparent 55%, #0007 100%); }
-  model-viewer[ar-status="session-started"] .vig { display:none; }
+  model-viewer[ar-status="session-started"] .vig, model-viewer[ar-status="object-placed"] .vig { display:none; }
   .hint { position:absolute; top:84px; left:50%; transform:translateX(-50%); background:#0008; color:#fff; padding:8px 16px; border-radius:16px; font-size:18px; display:none; }
-  model-viewer[ar-status="session-started"] .hint { display:block; }
+  model-viewer[ar-status="session-started"] .hint, model-viewer[ar-status="object-placed"] .hint { display:block; }
   .hint.lost { font-size:30px; font-weight:bold; background:#ff7a00; border:4px solid #fff; padding:14px 24px; border-radius:26px; top:40%; text-align:center; }
   .credit { position:absolute; left:10px; bottom:4px; font-size:11px; color:#fffc; text-shadow:0 1px 2px #000; pointer-events:none; }
-  model-viewer[ar-status="session-started"] .credit { display:none; }
+  model-viewer[ar-status="session-started"] .credit, model-viewer[ar-status="object-placed"] .credit { display:none; }
   .credits { margin:28px auto 10px; max-width:760px; font-size:12px; color:#fff9; line-height:1.5; }
   .credits a { color:#fffc; }
 </style>
