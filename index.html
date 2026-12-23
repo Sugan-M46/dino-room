@@ -64,10 +64,24 @@
   #view.cam .vig { display:none; }
   .credits { margin:28px auto 10px; max-width:760px; font-size:12px; color:#fff9; line-height:1.5; }
   .credits a { color:#fffc; }
+  #gear { position:absolute; top:10px; right:10px; width:56px; height:56px; border-radius:50%; border:0; background:#0003; color:#fff; font-size:28px; touch-action:none; user-select:none; -webkit-user-select:none; }
+  #gear.holding { background:#2bb673; transition:background 3s linear; }
+  #grown { position:fixed; inset:0; z-index:50; background:#0009; display:flex; align-items:center; justify-content:center; }
+  #grown[hidden] { display:none; }
+  #grown > div { background:#fff8e7; color:#3a2d1c; border-radius:22px; padding:22px; text-align:center; width:min(90%,380px); display:flex; flex-direction:column; gap:10px; align-items:center; }
+  #grown button { font-size:22px; padding:12px 26px; border-radius:30px; border:0; background:#ffd34d; font-weight:bold; }
 </style>
 </head>
 <body>
 <div id="menu">
+  <button id="gear" aria-label="Grown-ups: press and hold">⚙</button>
+  <div id="grown" hidden><div>
+    <b>Grown-ups</b>
+    <button id="updateBtn">🔄 Update</button>
+    <p id="updateMsg" role="status">Press and check for a new version.</p>
+    <small id="appVersion"></small>
+    <button id="grownClose">Done</button>
+  </div></div>
   <h1>🦖 Dino Room</h1>
   <div class="sub" id="sub">Pick a dinosaur!</div>
   <div class="lang"><button data-l="en">English</button><button data-l="ta">தமிழ்</button></div>
@@ -311,7 +325,14 @@ window.addEventListener("error", e => { if (!/ResizeObserver/.test(e.message)) o
 window.addEventListener("unhandledrejection", e => { const r = e.reason;
   if (r && /AbortError|NotAllowedError|NotSupportedError/.test(r.name)) return; // sound cut off by another tap: harmless
   oops("promise: " + (r && r.message || r)); });
-if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
+// Parent gate: hold the gear for 3 seconds.
+let gearTimer = 0;
+const gearStop = () => { clearTimeout(gearTimer); $("gear").classList.remove("holding"); };
+$("gear").onpointerdown = () => { gearStop(); $("gear").classList.add("holding"); gearTimer = setTimeout(() => { gearStop(); $("grown").hidden = false; }, 3000); };
+$("gear").onpointerup = $("gear").onpointerleave = $("gear").onpointercancel = gearStop;
+$("gear").oncontextmenu = e => e.preventDefault();
+$("grownClose").onclick = () => $("grown").hidden = true;
 </script>
+<script src="update.js" data-cache="dinoroom"></script>
 </body>
 </html>

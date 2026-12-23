@@ -73,7 +73,7 @@
 
 </section>
 
-<div id="settings"><div class="modal"><h2>Grown-up Settings ⚙️</h2><label for="nameInput">Name on the castle</label><input id="nameInput" maxlength="22" placeholder="Sahana's Castle"><div class="modalrow"><button id="soundBtn">🔊 Sound on</button><button id="langBtn">🗣️ Voice: English</button><button id="exportBtn">📦 Save backup</button><button id="importBtn">📥 Load backup</button><input type="file" id="importFile" accept="application/json" hidden><button class="danger" id="resetBtn">🌷 Start over</button><button id="closeSettings">Done ✓</button></div></div></div>
+<div id="settings"><div class="modal"><h2>Grown-up Settings ⚙️</h2><label for="nameInput">Name on the castle</label><input id="nameInput" maxlength="22" placeholder="Sahana's Castle"><div class="modalrow"><button id="soundBtn">🔊 Sound on</button><button id="langBtn">🗣️ Voice: English</button><button id="exportBtn">📦 Save backup</button><button id="importBtn">📥 Load backup</button><input type="file" id="importFile" accept="application/json" hidden><button class="danger" id="resetBtn">🌷 Start over</button><button id="closeSettings">Done ✓</button></div><div class="modalrow"><button id="updateBtn">🔄 Update</button><span id="updateMsg" role="status"></span><small id="appVersion"></small></div></div></div>
 
 </div>
 
@@ -299,7 +299,7 @@ document.addEventListener("pointerdown",()=>{if($("#home").classList.contains("a
 
 </script>
 
-<script>if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+<script src="update.js" data-cache="princess"></script>
 </body>
 
 </html>
