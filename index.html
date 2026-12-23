@@ -62,6 +62,7 @@
   #view.cam #camv { display:block; }
   #view.cam model-viewer { position:relative; background:transparent; }
   #view.cam .vig { display:none; }
+  #loading { display:none; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:#fff8e7ee; border-radius:26px; padding:16px 28px; font-size:28px; font-weight:bold; white-space:nowrap; pointer-events:none; }
   .credits { margin:28px auto 10px; max-width:760px; font-size:12px; color:#fff9; line-height:1.5; }
   .credits a { color:#fffc; }
   #gear { position:absolute; top:10px; right:10px; width:56px; height:56px; border-radius:50%; border:0; background:#0003; color:#fff; font-size:28px; touch-action:none; user-select:none; -webkit-user-select:none; }
@@ -105,6 +106,7 @@
       <div class="title" id="title"></div>
     </div>
     <div id="fact"></div>
+    <div id="loading" role="status"></div>
     <div class="credit" id="credit"></div>
     <div class="bar">
       <button class="big b-roar" id="roar">🦖 Roar</button>
@@ -117,14 +119,16 @@
 
 <script>
 const UI = {
-  en: { sub:"Pick a dinosaur!", meat:"Meat eater", plants:"Plant eater", fish:"Fish eater", roar:"🦖 Roar", walk:"🚶 Walk", stop:"✋ Stop", jump:"⭐ Move", facts:"🔊 Facts", ar:"📱 Put it in my room!", cam:"📷 Put it in my room!", forest:"🌳 Back to the forest", hint:"Move the tablet slowly over the floor", lost:"🐢 Slowly! Point at the floor to find the dino", back:"⬅ Back" },
-  ta: { sub:"ஒரு டைனோசரைத் தேர்ந்தெடு!", meat:"இறைச்சி உண்ணும்", plants:"செடி உண்ணும்", fish:"மீன் உண்ணும்", roar:"🦖 கர்ஜனை", walk:"🚶 நட", stop:"✋ நில்", jump:"⭐ அசைவு", facts:"🔊 தகவல்", ar:"📱 என் அறையில் வை!", cam:"📷 என் அறையில் வை!", forest:"🌳 காட்டுக்குத் திரும்பு", hint:"டேப்லெட்டை தரையின் மேல் மெதுவாக நகர்த்து", lost:"🐢 மெதுவாக! டைனோவைக் கண்டுபிடிக்க தரையைக் காட்டு", back:"⬅ பின் செல்" }
+  en: { sub:"Pick a dinosaur!", meat:"Meat eater", plants:"Plant eater", fish:"Fish eater", roar:"🦖 Roar", walk:"🚶 Walk", stop:"✋ Stop", jump:"⭐ Move", facts:"🔊 Facts", ar:"📱 Put it in my room!", cam:"📷 Put it in my room!", forest:"🌳 Back to the forest", hint:"Move the tablet slowly over the floor", lost:"🐢 Slowly! Point at the floor to find the dino", back:"⬅ Back", coming:"🥚 Dino is coming…", nocam:"📷 The camera is not ready. Try again." },
+  ta: { sub:"ஒரு டைனோசரைத் தேர்ந்தெடு!", meat:"இறைச்சி உண்ணும்", plants:"செடி உண்ணும்", fish:"மீன் உண்ணும்", roar:"🦖 கர்ஜனை", walk:"🚶 நட", stop:"✋ நில்", jump:"⭐ அசைவு", facts:"🔊 தகவல்", ar:"📱 என் அறையில் வை!", cam:"📷 என் அறையில் வை!", forest:"🌳 காட்டுக்குத் திரும்பு", hint:"டேப்லெட்டை தரையின் மேல் மெதுவாக நகர்த்து", lost:"🐢 மெதுவாக! டைனோவைக் கண்டுபிடிக்க தரையைக் காட்டு", back:"⬅ பின் செல்", coming:"🥚 டைனோ வருகிறது…", nocam:"📷 கேமரா தயாராக இல்லை. மீண்டும் முயற்சி செய்." }
 };
 let lang = localStorage.getItem("dinoLang") || "en";
-let dinos = [], cur = null, walking = false;
+let dinos = [], cur = null, walking = false, shown = ""; // shown = the model file that last loaded fine
 const $ = id => document.getElementById(id);
 const mv = $("mv");
 const voice = new Audio(), sfx = new Audio();
+// Dec 23: keep only the dino on screen in graphics memory (the default kept five).
+customElements.whenDefined("model-viewer").then(c => { c.modelCacheSize = 0; });
 
 function clip(key) { return cur && cur.anims ? cur.anims[key] : undefined; }
 function setLang(l) {
@@ -158,22 +162,34 @@ function open(id) {
   mv.scale = `${cur.k} ${cur.k} ${cur.k}`;
   const src = `models/${id}.glb`;
   // Dec 20: same dino again = no new "load", so reset it here (it kept running after Walk > Back).
-  if (mv.getAttribute("src") === src) intro(); else mv.src = src;
+  camSeq++; retried = false; $("loading").textContent = UI[lang].coming;
+  if (shown === src) intro();
+  else { shown = ""; $("loading").style.display = "block"; mv.src = mv.src === src ? `${src}?r=${Date.now()}` : src; } // the .src property: the attribute is never set
   $("menu").style.display = "none"; $("view").style.display = "block";
   if (!history.state || !history.state.dino) history.pushState({ dino: id }, ""); // tablet back key = Back button
 }
-mv.addEventListener("load", intro);
+mv.addEventListener("load", () => { shown = (mv.src || "").split("?")[0]; $("loading").style.display = "none"; $("oops")?.remove(); intro(); });
+// Put the dino back in the middle. model-viewer ignores an unchanged value, so set a different one first.
+async function reframe(angle) { // angle = also undo the user's turn and zoom
+  mv.cameraTarget = "0m 0m 0m"; mv.fieldOfView = "31deg";
+  if (angle) mv.cameraOrbit = "0deg 80deg 100%";
+  await mv.updateComplete;
+  mv.cameraTarget = "auto auto auto"; mv.fieldOfView = "auto";
+  if (angle && cur) mv.cameraOrbit = `-55deg 80deg ${cur.zoom || 70}%`;
+}
 function intro() {
-  showArButtons();
+  showArButtons(); reframe();
   mv.animationName = clip("idle"); mv.play();
   // Cinematic intro: start low and wide, then glide round to the hero angle.
   mv.interpolationDecay = 0; mv.cameraOrbit = "-150deg 88deg 110%"; mv.jumpCameraToGoal();
   requestAnimationFrame(() => { mv.interpolationDecay = 320; mv.cameraOrbit = `-55deg 80deg ${cur.zoom || 70}%`; });
 }
-function once(key) {
+async function once(key) {
   const n = clip(key); if (!n) return;
   walking = false; $("walk").textContent = UI[lang].walk;
-  mv.animationName = n; mv.play({ repetitions: 1 });
+  mv.animationName = n;
+  await mv.updateComplete; // or model-viewer's own late play() makes Roar / Move loop for ever (Dec 23)
+  if (mv.animationName === n) mv.play({ repetitions: 1 });
 }
 mv.addEventListener("finished", () => { mv.animationName = clip(walking ? "walk" : "idle"); mv.play(); });
 $("roar").onclick = () => { sfx.src = `audio/${cur.id}_sound.mp3`; sfx.play(); once("roar"); };
@@ -228,10 +244,22 @@ function showArButtons() {
   $("arb").style.display = realAR && !camOn ? "" : "none";
   $("camb").style.display = !realAR && hasCam && (arOK !== null || !isAndroid) ? "" : "none";
 }
+let camSeq = 0; // Back, a new dino or a second tap cancels a camera that is still starting
 async function camStart() {
+  const my = ++camSeq;
+  let stream;
   try {
-    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
-  } catch (e) { oops("camera: " + (e.name || e)); return; }
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+  } catch (e) { if (my === camSeq) say(`${UI[lang].nocam} (camera: ${e.name || e})`); return; }
+  const drop = () => stream.getTracks().forEach(t => t.stop());
+  if (my !== camSeq) return drop();
+  if (document.hidden) { // the permission question can hide the page: start again when it is back
+    drop();
+    document.addEventListener("visibilitychange", () => { if (my === camSeq) camStart(); }, { once: true });
+    return;
+  }
+  if (camStream) camStream.getTracks().forEach(t => t.stop());
+  camStream = stream;
   $("camv").srcObject = camStream; $("camv").play().catch(() => {});
   camOn = true; $("view").classList.add("cam");
   mv.skyboxImage = null; mv.environmentImage = "env/rolling_hills_1k.hdr"; // keep the forest light on the dino
@@ -242,10 +270,19 @@ function camStop() {
   if (camStream) camStream.getTracks().forEach(t => t.stop());
   camStream = null; $("camv").srcObject = null;
   if (!camOn) return;
-  camOn = false; $("view").classList.remove("cam");
+  camOn = false; $("view").classList.remove("cam"); reframe(true);
   mv.skyboxImage = "env/rolling_hills_1k.hdr"; mv.setAttribute("disable-pan", "");
   $("camb").textContent = UI[lang].cam; showArButtons();
 }
+// Dec 23: two fingers can still move the dino in camera mode, but never off the screen: too far = back to the middle.
+let panCheck = 0;
+function keepInView() {
+  if (!camOn || !mv.loaded) return;
+  const t = mv.getCameraTarget(), c = mv.getBoundingBoxCenter(), r = mv.getBoundingClientRect();
+  const half = mv.getCameraOrbit().radius * Math.tan(mv.getFieldOfView() * Math.PI / 360) * Math.min(1, r.width / r.height);
+  if (Math.hypot(t.x - c.x, t.y - c.y, t.z - c.z) > 0.5 * half) reframe();
+}
+["pointerup", "pointercancel"].forEach(n => mv.addEventListener(n, () => { clearTimeout(panCheck); panCheck = setTimeout(keepInView, 400); }));
 $("camb").onclick = () => camOn ? camStop() : camStart();
 document.addEventListener("visibilitychange", () => { if (document.hidden) camStop(); });
 // AR worked once, then only flickered on later tries (tablet, Dec 18). After each AR visit,
@@ -278,6 +315,10 @@ $("walk").onclick = () => {
   walking = !walking; $("walk").textContent = walking ? UI[lang].stop : UI[lang].walk;
   mv.animationName = clip(walking ? "walk" : "idle"); mv.play();
 };
+function say(text) {
+  const f = $("fact"); f.textContent = text; f.style.display = "block";
+  setTimeout(() => { if (f.textContent === text) f.style.display = "none"; }, 5000);
+}
 $("facts").onclick = () => {
   const f = $("fact"); f.textContent = cur[lang]; f.style.display = "block";
   voice.src = `audio/${cur.id}_${lang}.mp3`; voice.play();
@@ -294,7 +335,7 @@ function goBack() {
     setTimeout(() => location.reload(), 1500); // safety net if AR doesn't close by itself
     return;
   }
-  camStop();
+  camSeq++; camStop();
   if (walking) { walking = false; mv.animationName = clip("idle"); mv.play(); }
   $("view").style.display = "none"; $("menu").style.display = "block";
 }
@@ -304,7 +345,8 @@ document.querySelectorAll(".lang button").forEach(b => b.onclick = () => setLang
 fetch("dinos.json").then(r => r.json()).then(d => { dinos = d; setLang(lang);
   let re = null; try { re = sessionStorage.getItem("dinoReopen"); sessionStorage.removeItem("dinoReopen"); } catch (_) {}
   let auto = null; try { auto = sessionStorage.getItem("camAuto"); sessionStorage.removeItem("camAuto"); } catch (_) {}
-  if (re && dinos.some(x => x.id === re)) { open(re); if (auto && /[?&]cam=1/.test(location.search)) { noSV(); camStart(); } }
+  let cam = null; try { cam = sessionStorage.getItem("camBack"); sessionStorage.removeItem("camBack"); } catch (_) {}
+  if (re && dinos.some(x => x.id === re)) { open(re); if (cam) camStart(); else if (auto && /[?&]cam=1/.test(location.search)) { noSV(); camStart(); } }
   $("credits").innerHTML = "3D models (CC BY 4.0, resized and converted for tablets): " + d.map(x =>
     `<a href="${x.credit[2]}">${x.credit[0]}</a> by ${x.credit[1]}`).join(" · ") +
     " · <a href=\"https://creativecommons.org/licenses/by/4.0/\">licence</a>. Forest sky: Poly Haven (CC0).";
@@ -320,7 +362,34 @@ function oops(msg) {
   }
   $("oopsMsg").textContent = String(msg).slice(0, 200);
 }
-mv.addEventListener("error", e => oops("viewer: " + (e.detail && (e.detail.type || e.detail.sourceError) || "error")));
+// Dec 23: the tablet can take the 3D drawing surface away (low memory, long background). Start the page
+// fresh and reopen the same dino, at most 3 times in 2 minutes so it can never loop; after that, show the box.
+let recovering = false, retried = false;
+function recover(msg) {
+  if (recovering) return;
+  if (document.hidden) return document.addEventListener("visibilitychange", () => recover(msg), { once: true });
+  try {
+    const now = Date.now(), past = JSON.parse(sessionStorage.getItem("dinoRecover") || "[]").filter(t => now - t < 120000);
+    if (past.length >= 3) return oops(msg + " (3 restarts did not help)");
+    sessionStorage.setItem("dinoRecover", JSON.stringify([...past, now]));
+    if (cur && $("view").style.display === "block") {
+      sessionStorage.setItem("dinoReopen", cur.id);
+      if (camOn) sessionStorage.setItem("camBack", "1");
+    }
+  } catch (_) { return oops(msg); }
+  recovering = true; setTimeout(() => location.reload(), 600);
+}
+mv.addEventListener("error", e => {
+  const type = e.detail && e.detail.type, msg = "viewer: " + (type || e.detail && e.detail.sourceError || "error");
+  if (type === "webglcontextlost") return recover(msg);
+  $("loading").style.display = "none";
+  if (type === "loadfailure" && cur && !retried) { // one quiet retry for a broken download
+    retried = true; $("loading").style.display = "block";
+    setTimeout(() => { mv.src = `models/${cur.id}.glb?r=${Date.now()}`; }, 1500);
+    return;
+  }
+  oops(msg);
+});
 window.addEventListener("error", e => { if (!/ResizeObserver/.test(e.message)) oops("page: " + e.message); });
 window.addEventListener("unhandledrejection", e => { const r = e.reason;
   if (r && /AbortError|NotAllowedError|NotSupportedError/.test(r.name)) return; // sound cut off by another tap: harmless

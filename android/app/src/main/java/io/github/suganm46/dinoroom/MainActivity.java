@@ -29,6 +29,11 @@ public class MainActivity extends Activity {
                 && u.getPath() != null && u.getPath().startsWith("/dino-room");
     }
 
+    // The camera question carries only the site (no /dino-room path), so it cannot use allowed().
+    static boolean ourSite(Uri u) {
+        return u != null && "https".equals(u.getScheme()) && "sugan-m46.github.io".equals(u.getHost());
+    }
+
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -67,7 +72,7 @@ public class MainActivity extends Activity {
                 boolean wantsCam = false;
                 for (String res : r.getResources())
                     if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(res)) wantsCam = true;
-                if (!wantsCam || !allowed(r.getOrigin())) { r.deny(); return; }
+                if (!wantsCam || !ourSite(r.getOrigin())) { r.deny(); return; }
                 if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
                     r.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
                 } else {

@@ -1,5 +1,5 @@
 // Dino Room offline cache. Everything cache first, so a version swaps as a whole. Bump C on EVERY release.
-const C = "dinoroom-v16", SHELL = ["./", "index.html", "update.js", "dinos.json", "manifest.json", "icon-192.png", "icon-512.png", "vendor/model-viewer.min.js", "env/rolling_hills_1k.hdr", "thumbs/trex.png", "thumbs/raptor.png", "thumbs/trike.png", "thumbs/para.png", "thumbs/stego.png", "thumbs/brachio.png", "thumbs/pachy.png", "thumbs/ankylo.png", "thumbs/ptera.png"];
+const C = "dinoroom-v17", SHELL = ["./", "index.html", "update.js", "dinos.json", "manifest.json", "icon-192.png", "icon-512.png", "vendor/model-viewer.min.js", "env/rolling_hills_1k.hdr", "thumbs/trex.png", "thumbs/raptor.png", "thumbs/trike.png", "thumbs/para.png", "thumbs/stego.png", "thumbs/brachio.png", "thumbs/pachy.png", "thumbs/ankylo.png", "thumbs/ptera.png"];
 // Also re-fetch whatever the old version had saved (models, sounds, pictures), so offline play survives an update.
 async function install() {
   const had = await caches.has(C);
