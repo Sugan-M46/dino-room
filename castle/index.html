@@ -73,7 +73,7 @@
 
 </section>
 
-<div id="settings"><div class="modal"><h2>Grown-up Settings ⚙️</h2><label for="nameInput">Name on the castle</label><input id="nameInput" maxlength="22" placeholder="Sahana's Castle"><div class="modalrow"><button id="soundBtn">🔊 Sound on</button><button id="langBtn">🗣️ Voice: English</button><button id="exportBtn">📦 Save backup</button><button id="importBtn">📥 Load backup</button><input type="file" id="importFile" accept="application/json" hidden><button class="danger" id="resetBtn">🌷 Start over</button><button id="closeSettings">Done ✓</button></div><div class="modalrow"><button id="updateBtn">🔄 Update</button><span id="updateMsg" role="status"></span><small id="appVersion"></small></div></div></div>
+<div id="settings"><div class="modal"><h2>Grown-up Settings ⚙️</h2><div class="modalrow"><button id="updateBtn">🔄 Update</button><span id="updateMsg" role="status"></span><small id="appVersion"></small></div><label for="nameInput">Name on the castle</label><input id="nameInput" maxlength="22" placeholder="Sahana's Castle"><div class="modalrow"><button id="soundBtn">🔊 Sound on</button><button id="langBtn">🗣️ Voice: English</button><button id="exportBtn">📦 Save backup</button><button id="importBtn">📥 Load backup</button><input type="file" id="importFile" accept="application/json" hidden><button class="danger" id="resetBtn">🌷 Start over</button><button id="closeSettings">Done ✓</button></div></div></div>
 
 </div>
 
@@ -168,7 +168,7 @@ $("#gear").addEventListener("pointerdown",e=>{e.currentTarget.classList.add("hol
 
 ["pointerup","pointerleave","pointercancel"].forEach(ev=>$("#gear").addEventListener(ev,e=>{clearTimeout(e.currentTarget._timer);e.currentTarget.classList.remove("holding")}));
 
-$("#closeSettings").onclick=()=>$("#settings").classList.remove("open");
+$("#gear").oncontextmenu=e=>e.preventDefault();$("#closeSettings").onclick=()=>$("#settings").classList.remove("open");
 
 $("#nameInput").oninput=e=>{data.name=e.target.value;save()};
 
