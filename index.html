@@ -13,38 +13,36 @@
   :root { --bg:#1f3b2c; --card:#fff8e7; --ink:#2b2118; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { margin:0; height:100%; font-family:"Trebuchet MS",system-ui,sans-serif; background:var(--bg); color:var(--ink); overflow:hidden; user-select:none; }
-  #menu { height:100%; overflow-y:auto; padding:24px 24px 40px;
-    background: radial-gradient(circle at 20% 10%, #3f7a52 0, #1f3b2c 60%); }
-  h1 { margin:0 0 4px; color:#ffe27a; font-size:44px; text-align:center; letter-spacing:1px; text-shadow:0 3px 0 #0006; }
-  .sub { text-align:center; color:#d6f5dc; font-size:20px; margin-bottom:20px; }
-  .lang { display:flex; justify-content:center; gap:10px; margin-bottom:22px; }
-  .lang button { font-size:22px; padding:10px 22px; border-radius:30px; border:3px solid #ffe27a; background:transparent; color:#ffe27a; font-weight:bold; }
-  .lang button.on { background:#ffe27a; color:#1f3b2c; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:24px; max-width:1100px; margin:0 auto; }
-  .card { background:var(--card); border-radius:26px; padding:12px 12px 16px; text-align:center; border:6px solid var(--c);
-    box-shadow:0 8px 0 #0005; cursor:pointer; transition:transform .12s; }
+  #menu { height:100%; overflow-y:auto; padding:18px 24px 30px; background:radial-gradient(circle at 50% 0, #2f5a40 0, #1f3b2c 70%); }
+  .tabs { display:flex; justify-content:center; gap:40px; margin-bottom:20px; }
+  .tabs button { width:112px; height:112px; border-radius:50%; border:6px solid transparent; background:#fff8e7; padding:6px; box-shadow:0 7px 0 #0005; font-size:60px; line-height:1; opacity:.6; }
+  .tabs button.on { border-color:#ffc84a; opacity:1; }
+  .tabs img { width:100%; height:100%; object-fit:contain; pointer-events:none; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:20px; max-width:1240px; margin:0 auto; }
+  .grid[hidden] { display:none; }
+  .card { background:var(--card); border:0; border-radius:30px; padding:10px 10px 12px; text-align:center; box-shadow:0 7px 0 #0005; cursor:pointer; transition:transform .12s; font:inherit; color:inherit; }
   .card:active { transform:scale(.95); }
-  .card img { width:112%; margin:-6% -6% 0; aspect-ratio:4/3; object-fit:contain; background:none;
-    filter:drop-shadow(0 10px 6px #0004); animation:bob 2.6s ease-in-out infinite; animation-delay:var(--d); }
-  @keyframes bob { 0%,100% { transform:translateY(0) rotate(0); } 50% { transform:translateY(-6px) rotate(-1.5deg); } }
-  .card:active img { animation:none; transform:scale(1.08); }
-  .card .nm { font-size:28px; font-weight:bold; margin-top:8px; }
-  .card .tn { font-size:17px; color:#6a5a48; }
-  .tag { display:inline-block; margin-top:6px; font-size:15px; padding:3px 12px; border-radius:20px; background:var(--c); color:#fff; font-weight:bold; }
-
+  .card img { width:100%; aspect-ratio:4/3; object-fit:contain; pointer-events:none; }
+  .card .nm { font-size:21px; font-weight:bold; overflow-wrap:anywhere; }
+  #games { max-width:900px; grid-template-columns:repeat(3,1fr); gap:26px; }
+  #games .card { min-height:230px; position:relative; display:flex; align-items:center; justify-content:center; font-size:96px; line-height:1; }
+  #games .card img { width:70%; }
+  #games .card b { position:absolute; right:16px; bottom:8px; font-size:70px; font-weight:normal; }
+  #play { display:none; position:fixed; inset:0; background:radial-gradient(circle at 50% 0, #2f5a40 0, #1f3b2c 70%); }
+  #board { position:absolute; left:0; right:0; top:112px; bottom:0; }
+  #playBack { position:absolute; left:14px; top:14px; z-index:3; }
   #view { display:none; position:fixed; inset:0; }
   model-viewer { width:100%; height:100%; background:linear-gradient(#bfe8ff 0%,#e9f9e4 70%,#b9dca0 100%); --poster-color:transparent; }
   .top { position:absolute; z-index:2; top:14px; left:14px; right:14px; display:flex; align-items:center; gap:12px; pointer-events:none; }
   .top > * { pointer-events:auto; }
-  .big { font-size:24px; font-weight:bold; border:none; border-radius:22px; padding:14px 20px; box-shadow:0 5px 0 #0004; color:#fff; }
-  .back { background:#ff7a00; border:4px solid #fff; font-size:30px; padding:16px 26px; border-radius:30px; box-shadow:0 6px 0 #a34700, 0 0 18px #fff8; }
-  .back:active { transform:translateY(3px); box-shadow:0 3px 0 #a34700; }
-  .title { pointer-events:none !important; flex:1; text-align:center; font-size:30px; font-weight:bold; color:#fff; text-shadow:0 2px 6px #000c; }
-  .bar { position:absolute; bottom:18px; left:0; right:0; display:flex; justify-content:center; flex-wrap:wrap; gap:12px; padding:0 10px; }
-  .b-roar { background:#e8553d; } .b-walk { background:#2b9bd6; } .b-jump { background:#9b5de5; } .b-facts { background:#2bb673; }
-  .b-ar { background:#ffb400; color:#2b2118; font-size:26px; }
-  .ar-btn { position:absolute; top:84px; left:50%; transform:translateX(-50%); }
-  #fact { position:absolute; left:50%; transform:translateX(-50%); bottom:100px; width:min(92%,720px); background:#fff8e7ee; border-radius:22px;
+  .big { font-size:24px; font-weight:bold; border:none; border-radius:22px; padding:14px 20px; box-shadow:0 5px 0 #0004; }
+  .round { width:104px; height:104px; border-radius:50%; border:5px solid #ffc84a; background:#fff8e7; color:#1f3b2c; font-size:50px; line-height:1; padding:0; box-shadow:0 6px 0 #0005; flex:none; }
+  .round:active { transform:translateY(3px); box-shadow:0 2px 0 #0005; }
+  .back { width:92px; height:92px; font-size:46px; }
+  .title { pointer-events:none !important; flex:1; text-align:center; font-size:30px; font-weight:bold; color:#fff; text-shadow:0 2px 6px #000c; padding-right:104px; }
+  .bar { position:absolute; bottom:20px; left:0; right:0; display:flex; justify-content:center; gap:30px; padding:0 10px; }
+  .ar-btn { flex:none; }
+  #fact { position:absolute; left:50%; transform:translateX(-50%); bottom:142px; width:min(92%,720px); background:#fff8e7ee; border-radius:22px;
     padding:14px 20px; font-size:21px; line-height:1.35; display:none; box-shadow:0 6px 0 #0003; }
   model-viewer[ar-status="session-started"] .ar-btn, model-viewer[ar-status="object-placed"] .ar-btn { display:none; }
   /* Cinematic vignette (hidden in AR) */
@@ -55,21 +53,19 @@
   /* Dec 20: the "move slowly" hint only until the dino is placed; after that only the big "lost" sign shows. */
   model-viewer[ar-status="session-started"] .hint, model-viewer[ar-status="object-placed"] .hint.lost { display:block; }
   .hint.lost { font-size:30px; font-weight:bold; background:#ff7a00; border:4px solid #fff; padding:14px 24px; border-radius:26px; top:40%; text-align:center; }
-  .credit { position:absolute; left:10px; bottom:4px; font-size:11px; color:#fffc; text-shadow:0 1px 2px #000; pointer-events:none; }
-  model-viewer[ar-status="session-started"] .credit, model-viewer[ar-status="object-placed"] .credit { display:none; }
   /* Dec 21: camera mode for tablets without ARCore (Tab A9+): live camera behind the dino, no floor tracking. */
   #camv { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none; background:#000; }
   #view.cam #camv { display:block; }
   #view.cam model-viewer { position:relative; background:transparent; }
   #view.cam .vig { display:none; }
   #loading { display:none; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:#fff8e7ee; border-radius:26px; padding:16px 28px; font-size:28px; font-weight:bold; white-space:nowrap; pointer-events:none; }
-  .credits { margin:28px auto 10px; max-width:760px; font-size:12px; color:#fff9; line-height:1.5; }
-  .credits a { color:#fffc; }
+  .credits { font-size:11px; line-height:1.4; text-align:left; max-height:24vh; overflow:auto; touch-action:pan-y; user-select:text; overflow-wrap:anywhere; }
   #gear { position:absolute; top:10px; right:10px; width:56px; height:56px; border-radius:50%; border:0; background:#0003; color:#fff; font-size:28px; touch-action:none; user-select:none; -webkit-user-select:none; }
   #gear.holding { background:#2bb673; transition:background 3s linear; }
   #grown { position:fixed; inset:0; z-index:50; background:#0009; display:flex; align-items:center; justify-content:center; }
   #grown[hidden] { display:none; }
-  #grown > div { background:#fff8e7; color:#3a2d1c; border-radius:22px; padding:22px; text-align:center; width:min(90%,380px); display:flex; flex-direction:column; gap:10px; align-items:center; }
+  #grown > div { background:#fff8e7; color:#3a2d1c; border-radius:22px; padding:22px; text-align:center; width:min(94%,560px); max-height:96vh; overflow:auto; display:flex; flex-direction:column; gap:10px; align-items:center; }
+  #grown .lang { display:flex; gap:10px; } #grown .lang button { background:#eee4c8; } #grown .lang button.on { background:#ffc84a; }
   #grown button { font-size:22px; padding:12px 26px; border-radius:30px; border:0; background:#ffd34d; font-weight:bold; }
 </style>
 </head>
@@ -78,16 +74,24 @@
   <button id="gear" aria-label="Grown-ups: press and hold">⚙</button>
   <div id="grown" hidden><div>
     <b>Grown-ups</b>
+    <div class="lang"><button data-l="en">English</button><button data-l="ta">தமிழ்</button></div>
     <button id="updateBtn">🔄 Update</button>
     <p id="updateMsg" role="status">Press and check for a new version.</p>
     <small id="appVersion"></small>
+    <div class="credits" id="credits"></div>
     <button id="grownClose">Done</button>
   </div></div>
-  <h1>🦖 Dino Room</h1>
-  <div class="sub" id="sub">Pick a dinosaur!</div>
-  <div class="lang"><button data-l="en">English</button><button data-l="ta">தமிழ்</button></div>
+  <div class="tabs">
+    <button id="tabDinos" class="on" aria-label="Dinosaurs"><img src="thumbs/trex.png" alt=""></button>
+    <button id="tabGames" aria-label="Games">🧩</button>
+  </div>
   <div class="grid" id="grid"></div>
-  <div class="credits" id="credits"></div>
+  <div class="grid" id="games" hidden></div>
+</div>
+
+<div id="play">
+  <button class="round back" id="playBack" aria-label="Back">⬅</button>
+  <div id="board"></div>
 </div>
 
 <div id="view">
@@ -98,29 +102,29 @@
       ar ar-modes="webxr scene-viewer" ar-scale="fixed" ar-placement="floor" animation-crossfade-duration="350" interaction-prompt="none">
     <div slot="ar-button" style="display:none"></div>
     <div class="vig"></div>
-    <button class="big b-ar ar-btn" id="arb">📱 Put it in my room!</button>
-    <button class="big b-ar ar-btn" id="camb" style="display:none">📷 Put it in my room!</button>
     <div class="hint" id="hint">Move the tablet slowly over the floor</div>
     <div class="top">
-      <button class="big back" id="back">⬅ Back</button>
+      <button class="round back" id="back" aria-label="Back">⬅</button>
       <div class="title" id="title"></div>
     </div>
     <div id="fact"></div>
     <div id="loading" role="status"></div>
-    <div class="credit" id="credit"></div>
     <div class="bar">
-      <button class="big b-roar" id="roar">🦖 Roar</button>
-      <button class="big b-walk" id="walk">🚶 Walk</button>
-      <button class="big b-jump" id="jump">⭐ Move</button>
-      <button class="big b-facts" id="facts">🔊 Facts</button>
+      <button class="round" id="roar" aria-label="Roar">🔊</button>
+      <button class="round" id="walk" aria-label="Walk">🚶</button>
+      <button class="round" id="jump" aria-label="Move">⭐</button>
+      <button class="round" id="facts" aria-label="Tell me">💬</button>
+      <button class="round ar-btn" id="arb" aria-label="Put it in my room">📱</button>
+      <button class="round ar-btn" id="camb" aria-label="Put it in my room" style="display:none">📷</button>
     </div>
   </model-viewer>
 </div>
 
+<script src="games.js"></script>
 <script>
 const UI = {
-  en: { sub:"Pick a dinosaur!", meat:"Meat eater", plants:"Plant eater", fish:"Fish eater", roar:"🦖 Roar", walk:"🚶 Walk", stop:"✋ Stop", jump:"⭐ Move", facts:"🔊 Facts", ar:"📱 Put it in my room!", cam:"📷 Put it in my room!", forest:"🌳 Back to the forest", hint:"Move the tablet slowly over the floor", lost:"🐢 Slowly! Point at the floor to find the dino", back:"⬅ Back", coming:"🥚 Dino is coming…", nocam:"📷 The camera is not ready. Try again." },
-  ta: { sub:"ஒரு டைனோசரைத் தேர்ந்தெடு!", meat:"இறைச்சி உண்ணும்", plants:"செடி உண்ணும்", fish:"மீன் உண்ணும்", roar:"🦖 கர்ஜனை", walk:"🚶 நட", stop:"✋ நில்", jump:"⭐ அசைவு", facts:"🔊 தகவல்", ar:"📱 என் அறையில் வை!", cam:"📷 என் அறையில் வை!", forest:"🌳 காட்டுக்குத் திரும்பு", hint:"டேப்லெட்டை தரையின் மேல் மெதுவாக நகர்த்து", lost:"🐢 மெதுவாக! டைனோவைக் கண்டுபிடிக்க தரையைக் காட்டு", back:"⬅ பின் செல்", coming:"🥚 டைனோ வருகிறது…", nocam:"📷 கேமரா தயாராக இல்லை. மீண்டும் முயற்சி செய்." }
+  en: { hint:"Move the tablet slowly over the floor", lost:"🐢 Slowly! Point at the floor to find the dino", coming:"🥚", nocam:"📷 The camera is not ready. Try again." },
+  ta: { hint:"டேப்லெட்டை தரையின் மேல் மெதுவாக நகர்த்து", lost:"🐢 மெதுவாக! டைனோவைக் கண்டுபிடிக்க தரையைக் காட்டு", coming:"🥚", nocam:"📷 கேமரா தயாராக இல்லை. மீண்டும் முயற்சி செய்." }
 };
 let lang = localStorage.getItem("dinoLang") || "en";
 let dinos = [], cur = null, walking = false, shown = ""; // shown = the model file that last loaded fine
@@ -134,35 +138,68 @@ function clip(key) { return cur && cur.anims ? cur.anims[key] : undefined; }
 function setLang(l) {
   lang = l; localStorage.setItem("dinoLang", l);
   document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.l === l));
-  const u = UI[l];
-  $("sub").textContent = u.sub; $("roar").textContent = u.roar; $("jump").textContent = u.jump;
-  $("facts").textContent = u.facts; $("arb").textContent = u.ar; $("hint").textContent = u.hint; $("back").textContent = u.back;
-  $("walk").textContent = walking ? u.stop : u.walk;
-  $("camb").textContent = camOn ? u.forest : u.cam;
+  $("hint").textContent = UI[l].hint;
   renderGrid();
   if (cur) $("title").textContent = l === "ta" ? cur.ta_name : cur.name;
 }
 function renderGrid() {
-  $("grid").innerHTML = dinos.map((d, i) => `
-    <div class="card" style="--c:${d.color};--d:-${(i*0.37).toFixed(2)}s" data-id="${d.id}">
+  $("grid").innerHTML = dinos.map(d => `
+    <button class="card" data-id="${d.id}">
       <img src="thumbs/${d.id}.png" alt="">
-      <div class="nm">${d.name}</div><div class="tn">${d.ta_name}</div>
-      <span class="tag">${UI[lang][d.food]}</span>
-    </div>`).join("");
-  document.querySelectorAll(".card").forEach(c => c.onclick = () => open(c.dataset.id));
+      <div class="nm">${lang === "ta" ? d.ta_name : d.name}</div>
+    </button>`).join("");
+  $("grid").querySelectorAll(".card").forEach(c => c.onclick = () => open(c.dataset.id));
 }
+// ---- games
+const thumb = id => `thumbs/${id}.png`;
+const GAME_ICONS = {
+  puzzle: "🧩", pairs: `<img src="${thumb("trike")}" alt="" style="width:48%"><img src="${thumb("trike")}" alt="" style="width:48%">`, shadow: `<img src="${thumb("stego")}" alt="" style="filter:brightness(0)">`,
+  feed: `<img src="${thumb("brachio")}" alt=""><b>🍃</b>`, odd: `<img src="${thumb("para")}" alt=""><b>❓</b>`, colour: "🎨"
+};
+$("games").innerHTML = DinoGames.list.map(g => `<button class="card" data-game="${g}" aria-label="${g}">${GAME_ICONS[g]}</button>`).join("");
+// One voice at a time; the short ding / boing are made here, so there is no file to load.
+let tones = null;
+function beep(notes) {
+  try {
+    tones = tones || new AudioContext(); tones.resume();
+    notes.forEach((f, i) => {
+      const o = tones.createOscillator(), g = tones.createGain(), t = tones.currentTime + i * .1;
+      o.frequency.value = f; g.gain.setValueAtTime(.14, t); g.gain.exponentialRampToValueAtTime(.001, t + .22);
+      o.connect(g); g.connect(tones.destination); o.start(t); o.stop(t + .25);
+    });
+  } catch (_) {}
+}
+const gameApi = {
+  get dinos() { return dinos; }, img: thumb,
+  say: key => { voice.onended = null; voice.src = `audio/game_${key}_${lang}.mp3`; voice.play().catch(() => {}); },
+  ding: () => beep([660, 880]), boing: () => beep([260, 200])
+};
+function play(id) {
+  $("menu").style.display = "none"; $("play").style.display = "block";
+  if (!history.state || !history.state.game) history.pushState({ game: id }, "");
+  DinoGames.start(id, $("board"), gameApi);
+}
+function leaveGame() { DinoGames.stop(); voice.pause(); $("play").style.display = "none"; $("menu").style.display = "block"; }
+$("games").querySelectorAll(".card").forEach(c => c.onclick = () => dinos.length && play(c.dataset.game));
+$("playBack").onclick = () => { if (history.state && history.state.game) history.back(); else leaveGame(); };
+document.addEventListener("visibilitychange", () => { if (document.hidden) voice.pause(); });
+function tab(games) {
+  $("grid").hidden = games; $("games").hidden = !games;
+  $("tabDinos").classList.toggle("on", !games); $("tabGames").classList.toggle("on", games);
+}
+$("tabDinos").onclick = () => tab(false); $("tabGames").onclick = () => tab(true);
 function open(id) {
+  if (!dinos.some(d => d.id === id)) return;
   cur = dinos.find(d => d.id === id); walking = false;
   $("title").textContent = lang === "ta" ? cur.ta_name : cur.name;
-  $("walk").textContent = UI[lang].walk; $("fact").style.display = "none";
+  $("walk").textContent = "🚶"; $("fact").style.display = "none";
   $("walk").style.display = clip("walk") ? "" : "none";
   $("jump").style.display = clip("move") ? "" : "none";
-  $("credit").textContent = `Model: "${cur.credit[0]}" by ${cur.credit[1]}, CC BY 4.0 (resized)`;
   // Fixed per-model scale (skinned bounds are unreliable to measure live).
   mv.scale = `${cur.k} ${cur.k} ${cur.k}`;
   const src = `models/${id}.glb`;
   // Dec 20: same dino again = no new "load", so reset it here (it kept running after Walk > Back).
-  camSeq++; retried = false; $("loading").textContent = UI[lang].coming;
+  camSeq++; retried = false; clearTimeout(lostT); $("loading").textContent = UI[lang].coming;
   if (shown === src) intro();
   else { shown = ""; $("loading").style.display = "block"; mv.src = mv.src === src ? `${src}?r=${Date.now()}` : src; } // the .src property: the attribute is never set
   $("menu").style.display = "none"; $("view").style.display = "block";
@@ -186,7 +223,7 @@ function intro() {
 }
 async function once(key) {
   const n = clip(key); if (!n) return;
-  walking = false; $("walk").textContent = UI[lang].walk;
+  walking = false; $("walk").textContent = "🚶";
   mv.animationName = n;
   await mv.updateComplete; // or model-viewer's own late play() makes Roar / Move loop for ever (Dec 23)
   if (mv.animationName === n) mv.play({ repetitions: 1 });
@@ -202,6 +239,7 @@ const AR_BOOST = 1.2; // was 1.5; Sugan wanted him a bit further back (Dec 18 20
 // Dec 21 (v15): on the Tab A9+ Chrome still said "AR ok", so the button tried Scene Viewer and nothing happened.
 // Now if Scene Viewer can't open, Chrome comes back with ?cam=1 (fallback URL) or the page is still showing
 // after 2.5 s: switch to camera mode, reopen the same dino, start the camera, and remember it on this device.
+let svTimer = 0;
 const sceneViewerURL = d => {
   const file = new URL(`models/ar/${d.id}.glb`, location.href).href;
   const u = new URL(location.href.split("#")[0]); u.searchParams.set("cam", "1");
@@ -216,7 +254,8 @@ $("arb").onclick = () => {
     try { sessionStorage.setItem("dinoReopen", cur.id); sessionStorage.setItem("camAuto", "1"); } catch (_) {}
     let left = false; const mark = () => { if (document.hidden) left = true; };
     document.addEventListener("visibilitychange", mark);
-    setTimeout(() => {
+    clearTimeout(svTimer);
+    svTimer = setTimeout(() => {
       document.removeEventListener("visibilitychange", mark);
       if (left || document.hidden) { try { sessionStorage.removeItem("camAuto"); sessionStorage.removeItem("dinoReopen"); } catch (_) {} return; }
       noSV(); camStart(); // still here: Scene Viewer didn't open
@@ -264,7 +303,7 @@ async function camStart() {
   camOn = true; $("view").classList.add("cam");
   mv.skyboxImage = null; mv.environmentImage = "env/rolling_hills_1k.hdr"; // keep the forest light on the dino
   mv.removeAttribute("disable-pan");
-  $("camb").textContent = UI[lang].forest; showArButtons();
+  $("camb").textContent = "🌳"; showArButtons();
 }
 function camStop() {
   if (camStream) camStream.getTracks().forEach(t => t.stop());
@@ -272,7 +311,7 @@ function camStop() {
   if (!camOn) return;
   camOn = false; $("view").classList.remove("cam"); reframe(true);
   mv.skyboxImage = "env/rolling_hills_1k.hdr"; mv.setAttribute("disable-pan", "");
-  $("camb").textContent = UI[lang].cam; showArButtons();
+  $("camb").textContent = "📷"; showArButtons();
 }
 // Dec 23: two fingers can still move the dino in camera mode, but never off the screen: too far = back to the middle.
 let panCheck = 0;
@@ -312,7 +351,7 @@ mv.addEventListener("ar-status", e => {
   }
 });
 $("walk").onclick = () => {
-  walking = !walking; $("walk").textContent = walking ? UI[lang].stop : UI[lang].walk;
+  walking = !walking; $("walk").textContent = walking ? "✋" : "🚶";
   mv.animationName = clip(walking ? "walk" : "idle"); mv.play();
 };
 function say(text) {
@@ -335,23 +374,40 @@ function goBack() {
     setTimeout(() => location.reload(), 1500); // safety net if AR doesn't close by itself
     return;
   }
-  camSeq++; camStop();
+  clearTimeout(svTimer); camSeq++; camStop();
   if (walking) { walking = false; mv.animationName = clip("idle"); mv.play(); }
   $("view").style.display = "none"; $("menu").style.display = "block";
 }
 $("back").onclick = () => { if (history.state && history.state.dino) history.back(); else goBack(); };
-window.addEventListener("popstate", () => { if ($("view").style.display === "block") goBack(); });
+window.addEventListener("popstate", () => { if ($("view").style.display === "block") goBack(); else if ($("play").style.display === "block") leaveGame(); });
 document.querySelectorAll(".lang button").forEach(b => b.onclick = () => setLang(b.dataset.l));
 fetch("dinos.json").then(r => r.json()).then(d => { dinos = d; setLang(lang);
   let re = null; try { re = sessionStorage.getItem("dinoReopen"); sessionStorage.removeItem("dinoReopen"); } catch (_) {}
   let auto = null; try { auto = sessionStorage.getItem("camAuto"); sessionStorage.removeItem("camAuto"); } catch (_) {}
   let cam = null; try { cam = sessionStorage.getItem("camBack"); sessionStorage.removeItem("camBack"); } catch (_) {}
   if (re && dinos.some(x => x.id === re)) { open(re); if (cam) camStart(); else if (auto && /[?&]cam=1/.test(location.search)) { noSV(); camStart(); } }
-  $("credits").innerHTML = "3D models (CC BY 4.0, resized and converted for tablets): " + d.map(x =>
-    `<a href="${x.credit[2]}">${x.credit[0]}</a> by ${x.credit[1]}`).join(" · ") +
-    " · <a href=\"https://creativecommons.org/licenses/by/4.0/\">licence</a>. Forest sky: Poly Haven (CC0).";
+  // Plain text on purpose: nothing a child can tap leads outside the app.
+  $("credits").textContent = "3D models, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), resized and converted for tablets: " +
+    d.map(x => `"${x.credit[0]}" by ${x.credit[1]} (${x.credit[2]})`).join(" · ") + ". Forest sky: Poly Haven (CC0).";
+  saveModels();
 });
+// Offline: after install, fetch each 3D model once, one at a time, so a dino never opened still works without internet.
+async function saveModels() {
+  const sw = navigator.serviceWorker;
+  if (!sw) return;
+  if (!sw.controller) return sw.addEventListener("controllerchange", saveModels, { once: true });
+  for (const d of dinos) {
+    try { const r = await fetch(`models/${d.id}.glb`); await r.arrayBuffer(); } catch (_) { return; } // no internet: next visit
+  }
+}
 // Problem box (Dec 18): the tablet went blank on taps; show what broke + a reload button.
+let lostT;
+function notSaved() { // pictures only: this dino, "no internet", then back to the menu by itself
+  const el = $("loading"), id = cur.id;
+  el.innerHTML = `<img src="thumbs/${id}.png" alt="" style="width:240px;display:block">📶❌`; el.style.display = "block";
+  clearTimeout(lostT);
+  lostT = setTimeout(() => { if (cur.id === id && $("view").style.display === "block") $("back").click(); }, 3000);
+}
 function oops(msg) {
   let box = $("oops");
   if (!box) {
@@ -383,6 +439,7 @@ mv.addEventListener("error", e => {
   const type = e.detail && e.detail.type, msg = "viewer: " + (type || e.detail && e.detail.sourceError || "error");
   if (type === "webglcontextlost") return recover(msg);
   $("loading").style.display = "none";
+  if (type === "loadfailure" && cur && !navigator.onLine) return notSaved(); // not downloaded yet and no internet
   if (type === "loadfailure" && cur && !retried) { // one quiet retry for a broken download
     retried = true; $("loading").style.display = "block";
     setTimeout(() => { mv.src = `models/${cur.id}.glb?r=${Date.now()}`; }, 1500);
